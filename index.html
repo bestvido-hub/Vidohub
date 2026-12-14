@@ -2,61 +2,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BestVido Hub</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #101010;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      background: #1d1d1d;
-      padding: 18px;
-      font-size: 25px;
-      font-weight: bold;
-      color: #ff4545;
-    }
-    .search { padding: 15px; }
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #292929;
-      color: white;
-      font-size: 16px;
-    }
-    h2 { padding: 0 15px; }
-    .message {
-      margin: 15px;
-      padding: 25px;
-      background: #202020;
-      border-radius: 10px;
-      text-align: center;
-      color: #ccc;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BestVido Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial}
+header{background:#1c1c1c;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#ff4545;font-size:23px;font-weight:bold}
+nav{padding:12px;background:#191919;display:flex;gap:20px;overflow:auto}
+nav a{color:white;text-decoration:none;white-space:nowrap}
+.search{padding:15px}
+input{width:100%;padding:14px;border:0;border-radius:8px;background:#292929;color:white;font-size:16px}
+h2{padding:0 15px}
+.categories{display:flex;gap:10px;padding:0 15px;overflow:auto}
+.categories span{background:#292929;padding:10px 16px;border-radius:20px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;padding:15px}
+.card{background:#202020;border-radius:10px;overflow:hidden}
+.thumb{height:110px;background:#303030;display:flex;align-items:center;justify-content:center;font-size:35px;color:#ff4545}
+.card p{padding:0 10px}
+footer{text-align:center;padding:25px;color:#999}
+</style>
 </head>
 <body>
-  <header>▶ BestVido Hub</header>
+<header>
+<div class="logo">▶ BestVido Hub</div>
+</header>
 
-  <div class="search">
-    <input type="search" placeholder="Search videos...">
-  </div>
+<nav>
+<a href="#">Home</a>
+<a href="#latest">Latest</a>
+<a href="#popular">Popular</a>
+<a href="#categories">Categories</a>
+</nav>
 
-  <h2>Latest Videos</h2>
-  <div class="message">
-    <h3>Welcome to BestVido Hub!</h3>
-    <p>Videos will appear here.</p>
-  </div>
+<div class="search">
+<input id="search" type="search" placeholder="Search videos..." oninput="searchVideos()">
+</div>
 
-  <h2>Popular Videos</h2>
-  <div class="message">
-    <p>Coming Soon</p>
-  </div>
+<h2 id="categories">Categories</h2>
+<div class="categories">
+<span>All Videos</span>
+<span>Entertainment</span>
+<span>Music</span>
+<span>Sports</span>
+<span>Education</span>
+</div>
+
+<h2 id="latest">Latest Videos</h2>
+<div class="grid" id="videos">
+<div class="card"><div class="thumb">▶</div><p>Video coming soon</p></div>
+<div class="card"><div class="thumb">▶</div><p>Video coming soon</p></div>
+<div class="card"><div class="thumb">▶</div><p>Video coming soon</p></div>
+</div>
+
+<h2 id="popular">Popular Videos</h2>
+<div class="grid">
+<div class="card"><div class="thumb">▶</div><p>Popular videos coming soon</p></div>
+</div>
+
+<footer>© 2026 BestVido Hub</footer>
+
+<script>
+function searchVideos(){
+let value=document.getElementById("search").value.toLowerCase();
+document.querySelectorAll("#videos .card").forEach(card=>{
+card.style.display=card.innerText.toLowerCase().includes(value)?"block":"none";
+});
+}
+</script>
 </body>
 </html>
+
