@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,7 +24,6 @@ h2{padding:0 15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:12px}
 .card{background:#222;border-radius:8px;overflow:hidden;padding:12px}
 .card video{width:100%;max-height:300px;background:#000}
-.card img{width:100%;max-height:180px;object-fit:cover;border-radius:6px;margin-bottom:8px;background:#080808}
 .age{position:fixed;inset:0;background:#090909;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px;text-align:center}
 .agebox{max-width:380px;background:#202020;padding:30px 22px;border-radius:12px}
 .agebox h1{color:#ff3939}
@@ -49,7 +49,6 @@ footer{text-align:center;padding:25px;color:#999}
 <nav>
 <a href="#">Home</a>
 <a href="#latest">Latest</a>
-<a href="#watchLaterSection">Watch Later</a>
 <a href="#admin">Admin</a>
 </nav>
 
@@ -69,7 +68,7 @@ footer{text-align:center;padding:25px;color:#999}
 <input id="videoTitle" placeholder="Video title">
 <textarea id="videoDescription" placeholder="Video description"></textarea>
 <input id="videoFile" type="file" accept="video/mp4,video/webm">
-<button id="uploadBtn" class="primary" onclick="uploadVideo()">Upload Video</button>
+<button class="primary" onclick="uploadVideo()">Upload Video</button>
 <button class="secondary" onclick="logoutAdmin()">Logout</button>
 </div>
 <p id="status" class="small"></p>
@@ -77,11 +76,6 @@ footer{text-align:center;padding:25px;color:#999}
 
 <h2 id="latest">Latest Videos</h2>
 <div class="grid" id="videos"></div>
-
-<section id="watchLaterSection">
-<h2>Watch Later</h2>
-<div class="grid" id="savedVideos"></div>
-</section>
 
 <footer>© 2026 BestVido Hub</footer>
 
@@ -91,10 +85,7 @@ const SUPABASE_KEY = "sb_publishable_UFuHwJgLhOOlXdjNlYt4zg_ishJszQP";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_EMAIL = "dipj7621@gmail.com";
 
-let cachedVideos = [];
-
 function enterSite(){
- localStorage.setItem("bvh_age_ok","1");
  document.getElementById("ageScreen").style.display="none";
 }
 function exitSite(){
@@ -105,36 +96,32 @@ function status(message){
 }
 
 async function checkAdmin(){
- const {data:{session},error}=await db.auth.getSession();
- const admin=!error && session && session.user && session.user.email===ADMIN_EMAIL;
+ const {data:{session}}=await db.auth.getSession();
+ const admin=session && session.user.email===ADMIN_EMAIL;
  document.getElementById("loginArea").classList.toggle("hidden",!!admin);
  document.getElementById("adminArea").classList.toggle("hidden",!admin);
- return !!admin;
 }
 
 async function loginAdmin(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  if(email!==ADMIN_EMAIL){status("Wrong admin email.");return;}
- if(!password){status("Enter your password.");return;}
  status("Logging in...");
  const {error}=await db.auth.signInWithPassword({email,password});
  if(error){status(error.message);return;}
- document.getElementById("password").value="";
  status("Admin login successful.");
  await checkAdmin();
- await loadVideos();
+ loadVideos();
 }
 
 async function logoutAdmin(){
  await db.auth.signOut();
  status("Logged out.");
  await checkAdmin();
- await loadVideos();
+ loadVideos();
 }
 
 async function uploadVideo(){
- const uploadBtn=document.getElementById("uploadBtn");
  const {data:{session}}=await db.auth.getSession();
  if(!session || session.user.email!==ADMIN_EMAIL){
   status("Admin login required.");return;
@@ -149,11 +136,10 @@ async function uploadVideo(){
   status("Only MP4 and WebM videos allowed.");return;
  }
 
- uploadBtn.disabled=true;
  status("Uploading...");
  const path=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const {error:uploadError}=await db.storage.from("game-videos").upload(path,file);
- if(uploadError){uploadBtn.disabled=false;status(uploadError.message);return;}
+ if(uploadError){status(uploadError.message);return;}
 
  const {data:urlData}=db.storage.from("game-videos").getPublicUrl(path);
  const {error:saveError}=await db.from("videos").insert({
@@ -161,27 +147,36 @@ async function uploadVideo(){
   description:description,
   video_url:urlData.publicUrl
  });
- uploadBtn.disabled=false;
  if(saveError){status("Database error: "+saveError.message);return;}
 
  status("Video uploaded successfully!");
  document.getElementById("videoTitle").value="";
  document.getElementById("videoDescription").value="";
  document.getElementById("videoFile").value="";
- await loadVideos();
+ loadVideos();
 }
 
 async function deleteVideo(video){
  const {data:{session}}=await db.auth.getSession();
 
  if(!session || session.user.email!==ADMIN_EMAIL){
-  status("Admin login required.");
+  alert("Admin login required.");
   return;
  }
 
  if(!confirm('Delete "'+video.title+'" permanently?'))return;
 
  status("Deleting video...");
+
+ const marker="/storage/v1/object/public/game-videos/";
+ const position=video.video_url.indexOf(marker);
+
+ if(position===-1){
+  status("Could not find video file path.");
+  return;
+ }
+
+ const filePath=decodeURIComponent(video.video_url.substring(position+marker.length));
 
  const {error:dbError}=await db.from("videos")
   .delete()
@@ -192,30 +187,23 @@ async function deleteVideo(video){
   return;
  }
 
- const marker="/storage/v1/object/public/game-videos/";
- const position=(video.video_url||"").indexOf(marker);
- if(position!==-1){
-  const filePath=decodeURIComponent(video.video_url.substring(position+marker.length));
-  const {error:storageError}=await db.storage
-   .from("game-videos")
-   .remove([filePath]);
-  if(storageError){
-   status("Video record deleted, storage warning: "+storageError.message);
-   await loadVideos();
-   return;
-  }
+ const {error:storageError}=await db.storage
+  .from("game-videos")
+  .remove([filePath]);
+
+ if(storageError){
+  status("Video record deleted, but storage file could not be deleted: "+storageError.message);
+  loadVideos();
+  return;
  }
 
  status("Video deleted successfully.");
- await loadVideos();
+ loadVideos();
 }
 
 function visitorId(){
  let id=localStorage.getItem("bvh_visitor");
- if(!id){
-  id=(crypto && crypto.randomUUID)?crypto.randomUUID():(Date.now()+"_"+Math.random().toString(36).slice(2));
-  localStorage.setItem("bvh_visitor",id);
- }
+ if(!id){id=crypto.randomUUID();localStorage.setItem("bvh_visitor",id);}
  return id;
 }
 
@@ -223,37 +211,6 @@ function element(tag,text){
  const el=document.createElement(tag);
  if(text!==undefined)el.textContent=text;
  return el;
-}
-
-function getWatchLater(){
- try{return JSON.parse(localStorage.getItem("bvh_wl")||"[]");}catch(e){return [];}
-}
-function toggleWatchLater(id){
- let list=getWatchLater();
- if(list.includes(id))list=list.filter(x=>x!==id);
- else list.unshift(id);
- try{localStorage.setItem("bvh_wl",JSON.stringify(list));}catch(e){}
- renderWatchLater();
-}
-function renderWatchLater(){
- const wrap=document.getElementById("savedVideos");
- wrap.replaceChildren();
- const ids=getWatchLater();
- const saved=cachedVideos.filter(v=>ids.includes(v.id));
- if(!saved.length){wrap.append(element("p","No saved videos yet."));return;}
- for(const v of saved){
-  const c=element("div");
-  c.className="card";
-  c.append(element("h3",v.title));
-  const b=element("button","▶ Open");
-  b.className="primary";
-  b.onclick=()=>{
-   const target=document.getElementById("vid-"+v.id);
-   if(target)target.scrollIntoView({behavior:"smooth"});
-  };
-  c.append(b);
-  wrap.append(c);
- }
 }
 
 async function loadVideos(){
@@ -264,36 +221,22 @@ async function loadVideos(){
  container.replaceChildren();
 
  if(error){container.append(element("p","Error: "+error.message));return;}
- cachedVideos=data||[];
- renderWatchLater();
+ if(!data || data.length===0){container.append(element("p","No videos uploaded yet."));return;}
 
- if(!cachedVideos.length){container.append(element("p","No videos uploaded yet."));return;}
+ const {data:{session}}=await db.auth.getSession();
+ const isAdmin=!!session && session.user.email===ADMIN_EMAIL;
 
- const isAdmin=await checkAdmin();
- const savedIds=getWatchLater();
-
- for(const video of cachedVideos){
+ for(const video of data){
   const card=element("div");
   card.className="card";
-  card.id="vid-"+video.id;
 
   const title=element("h3",video.title);
-  card.append(title);
-
-  if(video.thumbnail_url){
-   const img=element("img");
-   img.src=video.thumbnail_url;
-   img.alt=video.title||"Thumbnail";
-   img.onerror=()=>img.remove();
-   card.append(img);
-  }
-
   const player=element("video");
   player.src=video.video_url;
   player.controls=true;
   player.preload="metadata";
   player.playsInline=true;
-  card.append(player);
+  card.append(title,player);
 
   if(video.description)card.append(element("p",video.description));
 
@@ -306,18 +249,11 @@ async function loadVideos(){
 
   const like=element("button","👍 Like (0)");
   const dislike=element("button","👎 Dislike (0)");
-  const saveBtn=element("button",savedIds.includes(video.id)?"✓ Saved":"＋ Watch Later");
   like.className="primary";
   dislike.className="secondary";
-  saveBtn.className="secondary";
-
   like.onclick=()=>react(video.id,"like",like,dislike);
   dislike.onclick=()=>react(video.id,"dislike",like,dislike);
-  saveBtn.onclick=()=>{
-   toggleWatchLater(video.id);
-   saveBtn.textContent=getWatchLater().includes(video.id)?"✓ Saved":"＋ Watch Later";
-  };
-  card.append(like,dislike,saveBtn);
+  card.append(like,dislike);
 
   const comment=element("input");
   comment.placeholder="Write a comment...";
@@ -354,14 +290,14 @@ async function react(videoId,reaction,like,dislike){
  },{onConflict:"video_id,visitor_id"});
 
  if(error){
-  status(error.message);
+  alert(error.message);
  }else{
   const {data,error:countError}=await db.from("reactions")
    .select("reaction")
    .eq("video_id",videoId);
 
   if(countError){
-   status(countError.message);
+   alert(countError.message);
   }else{
    updateReactionCounts(data,like,dislike);
   }
@@ -378,7 +314,7 @@ async function addComment(videoId,input,list){
   video_id:videoId,
   comment:comment
  });
- if(error){status(error.message);return;}
+ if(error){alert(error.message);return;}
  input.value="";
  loadComments(videoId,list);
 }
@@ -399,14 +335,7 @@ function searchVideos(){
  });
 }
 
-if(localStorage.getItem("bvh_age_ok")==="1"){
- document.getElementById("ageScreen").style.display="none";
-}
-
-db.auth.onAuthStateChange(async ()=>{
- await checkAdmin();
- await loadVideos();
-});
+db.auth.onAuthStateChange(()=>checkAdmin());
 checkAdmin();
 loadVideos();
 </script>
