@@ -1,252 +1,151 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BestVido Hub - Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif;padding:20px}
-.container{max-width:700px;margin:auto}
-h1{color:#ff3030;text-align:center}
-.panel{background:#202020;padding:20px;border-radius:12px;margin:18px 0}
-input,textarea{width:100%;padding:13px;margin:8px 0;background:#333;color:white;border:1px solid #555;border-radius:7px}
-button{padding:12px 18px;border:0;border-radius:7px;background:#e52323;color:white;font-weight:bold;cursor:pointer;margin:5px 0}
-button:disabled{opacity:.5}
-.delete{background:#a90000}
-.video{background:#292929;padding:12px;border-radius:9px;margin:12px 0}
-.video video{width:100%;max-height:230px;background:#000}
-.hidden{display:none}
-#status{color:#ffd166;white-space:pre-wrap}
-</style>
-</head>
-<body>
-<div class="container">
-<h1>BestVido Hub Admin</h1>
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-<div class="panel" id="loginBox">
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin Gmail">
-<input id="password" type="password" placeholder="Password">
-<button id="loginBtn" onclick="login()">Login</button>
-<p id="loginError"></p>
-</div>
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
-<div id="adminBox" class="hidden">
-<div class="panel">
-<h2>Upload New Video</h2>
-<input id="title" placeholder="Video title">
-<textarea id="description" placeholder="Video description"></textarea>
-<input id="thumbnail" placeholder="Thumbnail URL (optional)">
-<label>Choose video (MP4 / WebM, max 50 MB)</label>
-<input id="videoFile" type="file" accept="video/mp4,video/webm">
-<button id="uploadBtn" onclick="uploadVideo()">Upload Video</button>
-<p id="status"></p>
-</div>
-
-<div class="panel">
-<h2>Uploaded Videos</h2>
-<div id="videoList">Loading videos...</div>
-</div>
-
-<button onclick="logout()">Logout</button>
-</div>
-</div>
-
-<script>
-const SUPABASE_URL = "https://idfkhuyzyfwxchdiirxg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_UFuHwJgLhOOlXdjNlYt4zg_ishJszQP";
-const ADMIN_EMAIL = "dipj7621@gmail.com";
-const BUCKET = "game-videos";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-function message(text){
-  document.getElementById("status").textContent = text;
-}
-
-async function checkAdmin(){
-  const {data:{session}} = await db.auth.getSession();
-  const user = session?.user;
-
-  if(user && user.email?.toLowerCase() === ADMIN_EMAIL){
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("adminBox").classList.remove("hidden");
-    loadVideos();
-  }else{
-    if(user) await db.auth.signOut();
-    document.getElementById("loginBox").classList.remove("hidden");
-    document.getElementById("adminBox").classList.add("hidden");
-  }
-}
-
-async function login(){
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
-  const error = document.getElementById("loginError");
-  const btn = document.getElementById("loginBtn");
-
-  error.textContent = "";
-  if(email !== ADMIN_EMAIL){
-    error.textContent = "Only admin can login.";
-    return;
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
-  btn.disabled = true;
-  const {error:loginError} = await db.auth.signInWithPassword({email,password});
-  btn.disabled = false;
+  const respond = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
 
-  if(loginError){
-    error.textContent = loginError.message;
-    return;
-  }
-  await checkAdmin();
-}
+  try {
+    const adminCode = Deno.env.get("ADMIN_CODE");
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-async function logout(){
-  await db.auth.signOut();
-  location.reload();
-}
-
-async function uploadVideo(){
-  const title = document.getElementById("title").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const thumbnail = document.getElementById("thumbnail").value.trim();
-  const file = document.getElementById("videoFile").files[0];
-  const btn = document.getElementById("uploadBtn");
-
-  if(!title || !file){
-    message("Title aur video file zaroori hain.");
-    return;
-  }
-
-  if(!["video/mp4","video/webm"].includes(file.type)){
-    message("Sirf MP4 ya WebM video upload karein.");
-    return;
-  }
-
-  if(file.size > 50 * 1024 * 1024){
-    message("Video 50 MB se chhota hona chahiye.");
-    return;
-  }
-
-  btn.disabled = true;
-  message("Uploading video...");
-
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const filePath = Date.now() + "_" + safeName;
-
-  const {data:uploadData,error:uploadError} = await db.storage
-    .from(BUCKET)
-    .upload(filePath,file,{contentType:file.type,upsert:false});
-
-  if(uploadError){
-    message("Upload failed: " + uploadError.message);
-    btn.disabled = false;
-    return;
-  }
-
-  const {data:urlData} = db.storage.from(BUCKET).getPublicUrl(filePath);
-
-  const {error:insertError} = await db.from("videos").insert([{
-    title:title,
-    description:description,
-    thumbnail_url:thumbnail || null,
-    video_url:urlData.publicUrl
-  }]);
-
-  if(insertError){
-    await db.storage.from(BUCKET).remove([filePath]);
-    message("Video save nahi hua: " + insertError.message);
-  }else{
-    message("Video successfully uploaded!");
-    document.getElementById("title").value = "";
-    document.getElementById("description").value = "";
-    document.getElementById("thumbnail").value = "";
-    document.getElementById("videoFile").value = "";
-    loadVideos();
-  }
-
-  btn.disabled = false;
-}
-
-function getStoragePath(url){
-  const marker = "/storage/v1/object/public/" + BUCKET + "/";
-  const index = url.indexOf(marker);
-  if(index === -1) return null;
-  return decodeURIComponent(url.substring(index + marker.length));
-}
-
-async function loadVideos(){
-  const list = document.getElementById("videoList");
-  list.textContent = "Loading...";
-
-  const {data:videos,error} = await db.from("videos")
-    .select("*").order("created_at",{ascending:false});
-
-  if(error){
-    list.textContent = "Error: " + error.message;
-    return;
-  }
-
-  list.innerHTML = "";
-
-  if(!videos || videos.length === 0){
-    list.textContent = "Abhi koi video nahi hai.";
-    return;
-  }
-
-  videos.forEach(video=>{
-    const item = document.createElement("div");
-    item.className = "video";
-
-    const heading = document.createElement("h3");
-    heading.textContent = video.title || "Untitled";
-
-    const player = document.createElement("video");
-    player.src = video.video_url;
-    player.controls = true;
-    player.preload = "metadata";
-
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "Delete Video";
-    del.onclick = ()=>deleteVideo(video.id,video.video_url);
-
-    item.append(heading,player,del);
-    list.appendChild(item);
-  });
-}
-
-async function deleteVideo(id,url){
-  if(!confirm("Kya aap ye video delete karna chahte hain?")) return;
-
-  const {error} = await db.from("videos").delete().eq("id",id);
-
-  if(error){
-    alert("Delete failed: " + error.message);
-    return;
-  }
-
-  const path = getStoragePath(url);
-  if(path){
-    const {error:storageError} = await db.storage.from(BUCKET).remove([path]);
-    if(storageError){
-      alert("Video record delete ho gaya, lekin storage file delete nahi hui: " + storageError.message);
+    if (!adminCode || !url || !serviceKey) {
+      return respond({ error: "Server configuration missing" }, 500);
     }
+
+    const supabase = createClient(url, serviceKey);
+    const contentType = req.headers.get("content-type") || "";
+
+    let code = "";
+    let action = "";
+    let payload: Record<string, unknown> = {};
+    let file: File | null = null;
+
+    if (contentType.includes("multipart/form-data")) {
+      const form = await req.formData();
+      code = String(form.get("code") || "");
+      action = String(form.get("action") || "");
+      payload.title = String(form.get("title") || "");
+      payload.description = String(form.get("description") || "");
+      payload.thumbnail_url = String(form.get("thumbnail_url") || "");
+      const uploaded = form.get("file");
+      if (uploaded instanceof File) file = uploaded;
+    } else {
+      const body = await req.json();
+      code = String(body.code || "");
+      action = String(body.action || "");
+      payload = body;
+    }
+
+    if (code.length !== adminCode.length || code !== adminCode) {
+      return respond({ error: "Wrong admin code" }, 401);
+    }
+
+    if (action === "upload") {
+      const title = String(payload.title || "").trim();
+
+      if (!title || !file) {
+        return respond({ error: "Title and video file are required" }, 400);
+      }
+
+      if (!["video/mp4", "video/webm"].includes(file.type)) {
+        return respond({ error: "Only MP4 and WebM are allowed" }, 400);
+      }
+
+      if (file.size > 50 * 1024 * 1024) {
+        return respond({ error: "Video must be under 50 MB" }, 400);
+      }
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${crypto.randomUUID()}_${safeName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("game-videos")
+        .upload(path, file, { contentType: file.type, upsert: false });
+
+      if (uploadError) {
+        return respond({ error: uploadError.message }, 500);
+      }
+
+      const { data: publicData } = supabase.storage
+        .from("game-videos")
+        .getPublicUrl(path);
+
+      const { data: video, error: insertError } = await supabase
+        .from("videos")
+        .insert({
+          title,
+          description: String(payload.description || ""),
+          thumbnail_url: String(payload.thumbnail_url || "").trim() || null,
+          video_url: publicData.publicUrl,
+        })
+        .select()
+        .single();
+
+      if (insertError) {
+        await supabase.storage.from("game-videos").remove([path]);
+        return respond({ error: insertError.message }, 500);
+      }
+
+      return respond({ success: true, video });
+    }
+
+    if (action === "delete") {
+      const id = String(payload.id || "");
+      if (!id) return respond({ error: "Video ID required" }, 400);
+
+      const { data: video, error: findError } = await supabase
+        .from("videos")
+        .select("id, video_url")
+        .eq("id", id)
+        .single();
+
+      if (findError || !video) {
+        return respond({ error: "Video not found" }, 404);
+      }
+
+      const marker = "/storage/v1/object/public/game-videos/";
+      const index = video.video_url.indexOf(marker);
+
+      if (index >= 0) {
+        const path = decodeURIComponent(video.video_url.slice(index + marker.length));
+        const { error: storageError } = await supabase.storage
+          .from("game-videos")
+          .remove([path]);
+
+        if (storageError) {
+          return respond({ error: storageError.message }, 500);
+        }
+      }
+
+      const { error: deleteError } = await supabase
+        .from("videos")
+        .delete()
+        .eq("id", id);
+
+      if (deleteError) return respond({ error: deleteError.message }, 500);
+
+      return respond({ success: true });
+    }
+
+    return respond({ error: "Unknown action" }, 400);
+  } catch (error) {
+    return respond({ error: error.message || "Unexpected error" }, 500);
   }
-
-  alert("Video deleted.");
-  loadVideos();
-}
-
-db.auth.onAuthStateChange(()=>{
-  setTimeout(checkAdmin,0);
 });
 
-checkAdmin();
-</script>
-</body>
-</html>
+    
