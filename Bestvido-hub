@@ -1,0 +1,917 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="BestVido Hub - Watch the latest gaming videos and episodes.">
+<title>BestVido Hub | Gaming Videos</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#101010;--panel:#1c1c1c;--card:#222;--red:#e52d35;
+ --text:#fff;--muted:#aaa;--border:#333;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{
+ background:#191919;padding:17px 20px;color:#ff4242;
+ font-size:25px;font-weight:bold;position:sticky;top:0;z-index:5;
+ border-bottom:1px solid #333
+}
+nav{
+ display:flex;gap:20px;padding:13px 16px;background:#202020;
+ overflow-x:auto;white-space:nowrap
+}
+nav a{color:white;text-decoration:none;font-weight:bold}
+nav a:hover{color:#ff4242}
+button,select{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--red);color:white}
+.secondary{background:#444;color:white}
+.delete{background:#a90020;color:white}
+input,textarea,select{
+ width:100%;padding:12px;margin:6px 0;background:#292929;
+ border:1px solid #383838;border-radius:7px;color:white;font-size:15px
+}
+textarea{min-height:80px;resize:vertical}
+h2{padding:0 15px}
+.panel{background:var(--panel);margin:15px;padding:16px;border-radius:10px}
+.search-area{padding:12px 15px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:0 15px 12px}
+.toolbar select{width:auto;min-width:135px;background:#292929;color:white}
+.section-title{margin-top:25px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+ gap:15px;padding:12px
+}
+.card{background:var(--card);border-radius:10px;padding:12px;min-width:0;overflow:hidden}
+.card h3{margin:8px 0 10px;overflow-wrap:anywhere}
+.player-wrap{position:relative;background:#000;border-radius:8px;overflow:hidden}
+.card video{
+ display:block;width:100%;max-height:390px;background:#000;
+ aspect-ratio:16/9;object-fit:contain
+}
+.player-controls{display:flex;gap:5px;flex-wrap:wrap;padding:7px 0}
+.player-controls button,.player-controls select{margin:2px;padding:8px;font-size:12px}
+.player-controls select{width:auto;background:#333;color:white}
+.video-description{color:#ccc;white-space:pre-wrap;overflow-wrap:anywhere}
+.video-meta{font-size:12px;color:var(--muted);margin:7px 0}
+.comment-list{border-top:1px solid #444;margin-top:10px;padding-top:5px}
+.comment-item{padding:8px 0;border-bottom:1px solid #333;overflow-wrap:anywhere}
+.comment-item:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.age{
+ position:fixed;inset:0;background:#090909;display:flex;
+ align-items:center;justify-content:center;z-index:20;
+ padding:20px;text-align:center
+}
+.agebox{max-width:380px;background:#202020;padding:28px 20px;border-radius:12px}
+.agebox h1{color:#ff3939}
+.pagination{display:flex;justify-content:center;align-items:center;gap:10px;padding:20px}
+.pagination span{color:#ccc}
+.empty{padding:20px;color:#aaa;text-align:center}
+footer{text-align:center;padding:30px;color:#888}
+.progress-line{height:3px;background:#333;border-radius:5px;margin-top:6px}
+.progress-line div{height:3px;background:#e52d35;border-radius:5px;width:0}
+.status{font-size:13px;color:#ffb1b1;white-space:pre-wrap}
+.admin-tools{display:grid;grid-template-columns:1fr;gap:8px}
+.badge{display:inline-block;background:#333;padding:5px 8px;border-radius:5px;font-size:11px;color:#ddd}
+.card-actions{display:flex;gap:5px;flex-wrap:wrap}
+.card-actions button{font-size:12px}
+.theater-mode .grid{grid-template-columns:1fr}
+.theater-mode .card{max-width:1100px;margin:auto;width:100%}
+@media(max-width:600px){
+ header{font-size:21px}
+ .grid{grid-template-columns:1fr;padding:10px}
+ .panel{margin:10px}
+ .card video{max-height:260px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="age" id="ageScreen">
+ <div class="agebox">
+  <h1>▶ BestVido Hub</h1>
+  <h2>Are you 18 years or older?</h2>
+  <p>Please confirm your age before entering.</p>
+  <button class="primary" onclick="enterSite()">YES, ENTER</button>
+  <button class="secondary" onclick="exitSite()">NO, EXIT</button>
+  <p class="small">Age confirmation only. This does not replace legal age verification.</p>
+ </div>
+</div>
+
+<header>▶ BestVido Hub</header>
+
+<nav>
+ <a href="#">Home</a>
+ <a href="#latest">Latest</a>
+ <a href="#continueSection">Continue Watching</a>
+ <a href="#savedSection">Watch Later</a>
+ <a href="#admin">Admin</a>
+</nav>
+
+<div class="search-area">
+ <input id="search" placeholder="Search videos by title or description..." oninput="applyFilters()">
+</div>
+
+<div class="toolbar">
+ <select id="sortSelect" onchange="applyFilters()">
+  <option value="latest">Latest videos</option>
+  <option value="long">Longest videos</option>
+  <option value="short">Shortest videos</option>
+ </select>
+ <button class="secondary" onclick="clearSearch()">Clear Search</button>
+ <button class="secondary" onclick="toggleTheater()">Theatre Mode</button>
+</div>
+
+<section id="admin" class="panel">
+ <h2>Admin Login</h2>
+
+ <div id="loginArea">
+  <input id="email" type="email" placeholder="Admin Gmail" autocomplete="username">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="primary" onclick="loginAdmin()">Login</button>
+ </div>
+
+ <div id="adminArea" class="hidden">
+  <h3>Upload New Video</h3>
+  <input id="videoTitle" placeholder="Video title">
+  <textarea id="videoDescription" placeholder="Video description"></textarea>
+  <label class="small">Video thumbnail (optional)</label>
+  <input id="thumbnailFile" type="file" accept="image/*">
+  <label class="small">Video file</label>
+  <input id="videoFile" type="file" accept="video/mp4,video/webm">
+  <p class="small">Supported formats: MP4 and WebM. Actual maximum size depends on your Supabase plan and upload configuration.</p>
+  <button class="primary" id="uploadButton" onclick="uploadVideo()">Upload Video</button>
+  <button class="secondary" onclick="logoutAdmin()">Logout</button>
+ </div>
+ <p id="status" class="status"></p>
+</section>
+
+<section id="continueSection">
+ <h2 class="section-title">Continue Watching</h2>
+ <div class="grid" id="continueVideos"></div>
+</section>
+
+<section id="savedSection">
+ <h2 class="section-title">Watch Later</h2>
+ <div class="grid" id="savedVideos"></div>
+</section>
+
+<section id="latest">
+ <h2 class="section-title">Latest Game Videos</h2>
+ <div class="grid" id="videos"><p class="empty">Loading videos...</p></div>
+ <div class="pagination">
+  <button class="secondary" id="prevPage" onclick="changePage(-1)">Previous</button>
+  <span id="pageInfo">Page 1</span>
+  <button class="secondary" id="nextPage" onclick="changePage(1)">Next</button>
+ </div>
+</section>
+
+<footer>© 2026 BestVido Hub. All rights reserved.</footer>
+
+<script>
+"use strict";
+
+/* SUPABASE CONFIG */
+const SUPABASE_URL = "https://idfkhuyzyfwxchdiirxg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_UFuHwJgLhOOlXdjNlYt4zg_ishJszQP";
+const ADMIN_EMAIL = "dipj7621@gmail.com";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const PAGE_SIZE = 16;
+const WATCH_KEY = "bvh_watch_progress_v1";
+const SAVED_KEY = "bvh_watch_later_v1";
+
+let allVideos = [];
+let filteredVideos = [];
+let currentPage = 1;
+let isAdmin = false;
+let durationCache = {};
+let activePlayers = new Set();
+
+/* BASIC HELPERS */
+function $(id){return document.getElementById(id)}
+
+function status(message){
+ $("status").textContent = message;
+}
+
+function element(tag,text){
+ const el = document.createElement(tag);
+ if(text !== undefined) el.textContent = text;
+ return el;
+}
+
+function enterSite(){
+ $("ageScreen").style.display = "none";
+ localStorage.setItem("bvh_age_confirmed","yes");
+}
+
+function exitSite(){
+ window.location.href = "https://www.google.com/";
+}
+
+if(localStorage.getItem("bvh_age_confirmed")==="yes"){
+ $("ageScreen").style.display="none";
+}
+
+function getLocalList(key){
+ try{
+  const data = JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){return [];}
+}
+
+function saveLocalList(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function visitorId(){
+ let id=localStorage.getItem("bvh_visitor");
+ if(!id){
+  id=crypto.randomUUID();
+  localStorage.setItem("bvh_visitor",id);
+ }
+ return id;
+}
+
+/* ADMIN AUTH */
+async function checkAdmin(){
+ const {data:{session}} = await db.auth.getSession();
+ isAdmin = !!session && session.user.email === ADMIN_EMAIL;
+
+ $("loginArea").classList.toggle("hidden",isAdmin);
+ $("adminArea").classList.toggle("hidden",!isAdmin);
+
+ return isAdmin;
+}
+
+async function loginAdmin(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(email!==ADMIN_EMAIL){
+  status("Wrong admin email.");
+  return;
+ }
+ if(!password){
+  status("Enter your password.");
+  return;
+ }
+
+ status("Logging in...");
+
+ const {error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  status(error.message);
+  return;
+ }
+
+ status("Admin login successful.");
+ await checkAdmin();
+ await loadVideos();
+}
+
+async function logoutAdmin(){
+ await db.auth.signOut();
+ status("Logged out.");
+ await checkAdmin();
+ await loadVideos();
+}
+
+/* VIDEO UPLOAD */
+async function uploadVideo(){
+ const admin=await checkAdmin();
+ if(!admin){
+  status("Admin login required.");
+  return;
+ }
+
+ const title=$("videoTitle").value.trim();
+ const description=$("videoDescription").value.trim();
+ const videoFile=$("videoFile").files[0];
+ const thumbnailFile=$("thumbnailFile").files[0];
+
+ if(!title || !videoFile){
+  status("Enter video title and select a video.");
+  return;
+ }
+
+ if(!["video/mp4","video/webm"].includes(videoFile.type)){
+  status("Only MP4 and WebM videos are allowed.");
+  return;
+ }
+
+ if(thumbnailFile && !thumbnailFile.type.startsWith("image/")){
+  status("Please select a valid image thumbnail.");
+  return;
+ }
+
+ const button=$("uploadButton");
+ button.disabled=true;
+
+ let videoPath=null;
+ let thumbnailUrl=null;
+
+ try{
+  status("Uploading video...");
+
+  videoPath=Date.now()+"_"+videoFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+  const {error:uploadError}=await db.storage
+   .from("game-videos")
+   .upload(videoPath,videoFile,{upsert:false});
+
+  if(uploadError) throw uploadError;
+
+  const {data:urlData}=db.storage.from("game-videos").getPublicUrl(videoPath);
+
+  if(thumbnailFile){
+   status("Uploading thumbnail...");
+
+   const thumbPath="thumbnails/"+Date.now()+"_"+thumbnailFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+   const {error:thumbError}=await db.storage
+    .from("game-videos")
+    .upload(thumbPath,thumbnailFile,{upsert:false});
+
+   if(thumbError) throw thumbError;
+
+   thumbnailUrl=db.storage.from("game-videos").getPublicUrl(thumbPath).data.publicUrl;
+  }
+
+  status("Saving video details...");
+
+  const {error:saveError}=await db.from("videos").insert({
+   title:title,
+   description:description,
+   video_url:urlData.publicUrl,
+   thumbnail_url:thumbnailUrl
+  });
+
+  if(saveError) throw saveError;
+
+  status("Video uploaded successfully!");
+
+  $("videoTitle").value="";
+  $("videoDescription").value="";
+  $("videoFile").value="";
+  $("thumbnailFile").value="";
+
+  await loadVideos();
+
+ }catch(error){
+  status("Upload failed: "+error.message);
+
+  if(videoPath){
+   await db.storage.from("game-videos").remove([videoPath]);
+  }
+ }finally{
+  button.disabled=false;
+ }
+}
+
+/* VIDEO DELETE */
+async function deleteVideo(video){
+ if(!(await checkAdmin)){
+  alert("Admin login required.");
+  return;
+ }
+
+ if(!confirm('Delete "'+video.title+'" permanently?')) return;
+
+ status("Deleting video...");
+
+ const marker="/storage/v1/object/public/game-videos/";
+ const position=video.video_url.indexOf(marker);
+
+ const {error:dbError}=await db.from("videos")
+  .delete().eq("id",video.id);
+
+ if(dbError){
+  status("Database error: "+dbError.message);
+  return;
+ }
+
+ if(position!==-1){
+  const path=decodeURIComponent(video.video_url.substring(position+marker.length));
+  const {error:storageError}=await db.storage.from("game-videos").remove([path]);
+
+  if(storageError){
+   status("Video record deleted. Storage file cleanup failed: "+storageError.message);
+  }else{
+   status("Video deleted successfully.");
+  }
+ }else{
+  status("Video record deleted. Could not identify storage file.");
+ }
+
+ removeLocalVideo(video.id);
+ await loadVideos();
+}
+
+/* LOAD VIDEOS */
+async function loadVideos(){
+ const container=$("videos");
+ container.replaceChildren(element("p","Loading videos..."));
+
+ const {data,error}=await db.from("videos")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.replaceChildren(element("p","Could not load videos: "+error.message));
+  return;
+ }
+
+ allVideos=data||[];
+ durationCache={};
+
+ await checkAdmin();
+ applyFilters();
+ renderContinueWatching();
+ renderWatchLater();
+}
+
+/* FILTER + SEARCH + SORT */
+function applyFilters(){
+ const query=$("search").value.trim().toLowerCase();
+ const sort=$("sortSelect").value;
+
+ filteredVideos=allVideos.filter(video=>{
+  const title=(video.title||"").toLowerCase();
+  const description=(video.description||"").toLowerCase();
+  return title.includes(query)||description.includes(query);
+ });
+
+ if(sort==="long"){
+  filteredVideos.sort((a,b)=>(durationCache[b.id]||0)-(durationCache[a.id]||0));
+ }else if(sort==="short"){
+  filteredVideos.sort((a,b)=>{
+   const da=durationCache[a.id]||0;
+   const dbb=durationCache[b.id]||0;
+   if(!da)return 1;
+   if(!dbb)return -1;
+   return da-dbb;
+  });
+ }else{
+  filteredVideos.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ }
+
+ currentPage=1;
+ renderVideos();
+}
+
+function clearSearch(){
+ $("search").value="";
+ $("sortSelect").value="latest";
+ applyFilters();
+}
+
+/* PAGINATION */
+function changePage(direction){
+ const maxPage=Math.max(1,Math.ceil(filteredVideos.length/PAGE_SIZE));
+ const next=currentPage+direction;
+
+ if(next<1||next>maxPage)return;
+
+ currentPage=next;
+ renderVideos();
+ $("latest").scrollIntoView({behavior:"smooth"});
+}
+
+/* VIDEO CARD */
+function makeVideoCard(video,options={}){
+ const card=element("article");
+ card.className="card";
+ card.dataset.videoId=video.id;
+
+ const title=element("h3",video.title||"Untitled video");
+ card.append(title);
+
+ const playerWrap=element("div");
+ playerWrap.className="player-wrap";
+
+ const player=element("video");
+ player.controls=true;
+ player.preload="none";
+ player.playsInline=true;
+ player.dataset.src=video.video_url;
+ player.poster=video.thumbnail_url||"";
+ player.setAttribute("aria-label",video.title||"Video player");
+
+ playerWrap.append(player);
+ card.append(playerWrap);
+
+ const controls=element("div");
+ controls.className="player-controls";
+
+ const back=element("button","↶ 10s");
+ back.className="secondary";
+ back.onclick=()=>skipVideo(player,-10);
+
+ const forward=element("button","10s ↷");
+ forward.className="secondary";
+ forward.onclick=()=>skipVideo(player,10);
+
+ const speed=element("select");
+ speed.setAttribute("aria-label","Playback speed");
+
+ [0.5,0.75,1,1.25,1.5,1.75,2].forEach(rate=>{
+  const option=element("option",rate+"x");
+  option.value=rate;
+  if(rate===1)option.selected=true;
+  speed.append(option);
+ });
+
+ speed.onchange=()=>player.playbackRate=Number(speed.value);
+
+ const full=element("button","⛶ Fullscreen");
+ full.className="secondary";
+ full.onclick=()=>openFullscreen(playerWrap);
+
+ controls.append(back,forward,speed,full);
+ card.append(controls);
+
+ const progress=element("div");
+ progress.className="progress-line";
+ const progressFill=element("div");
+ progress.append(progressFill);
+ card.append(progress);
+
+ if(video.description){
+  const description=element("p",video.description);
+  description.className="video-description";
+  card.append(description);
+ }
+
+ const meta=element("div","Loading duration...");
+ meta.className="video-meta";
+ card.append(meta);
+
+ const actions=element("div");
+ actions.className="card-actions";
+
+ const like=element("button","👍 Like (0)");
+ like.className="primary";
+ const dislike=element("button","👎 Dislike (0)");
+ dislike.className="secondary";
+
+ like.onclick=()=>react(video.id,"like",like,dislike);
+ dislike.onclick=()=>react(video.id,"dislike",like,dislike);
+
+ const save=element("button",isSaved(video.id)?"✓ Saved":"＋ Watch Later");
+ save.className="secondary";
+ save.onclick=()=>{
+  toggleSaved(video.id);
+  save.textContent=isSaved(video.id)?"✓ Saved":"＋ Watch Later";
+  renderWatchLater();
+ };
+
+ actions.append(like,dislike,save);
+
+ if(isAdmin){
+  const del=element("button","🗑 Delete");
+  del.className="delete";
+  del.onclick=()=>deleteVideo(video);
+  actions.append(del);
+ }
+
+ card.append(actions);
+
+ const commentHeading=element("h4","Comments");
+ card.append(commentHeading);
+
+ const commentInput=element("input");
+ commentInput.placeholder="Write a comment...";
+ commentInput.maxLength=2000;
+
+ const send=element("button","Post Comment");
+ send.className="primary";
+
+ const commentList=element("div");
+ commentList.className="comment-list small";
+
+ send.onclick=()=>addComment(video.id,commentInput,commentList);
+
+ card.append(commentInput,send,commentList);
+
+ /* Load player source only when close to viewport */
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    if(!player.src){
+     player.src=player.dataset.src;
+     player.load();
+    }
+    observer.disconnect();
+   }
+  });
+ },{rootMargin:"300px"});
+
+ observer.observe(player);
+
+ player.addEventListener("loadedmetadata",()=>{
+  const duration=player.duration||0;
+  durationCache[video.id]=duration;
+  meta.textContent="Duration: "+formatTime(duration);
+ });
+
+ player.addEventListener("timeupdate",()=>{
+  const duration=player.duration||0;
+  if(duration){
+   progressFill.style.width=(player.currentTime/duration*100)+"%";
+   saveWatchProgress(video.id,player.currentTime,duration);
+  }
+ });
+
+ player.addEventListener("play",()=>{
+  activePlayers.add(player);
+  activePlayers.forEach(other=>{
+   if(other!==player)other.pause();
+  });
+ });
+
+ player.addEventListener("pause",()=>activePlayers.delete(player));
+ player.addEventListener("ended",()=>{
+  activePlayers.delete(player);
+  removeWatchProgress(video.id);
+  renderContinueWatching();
+ });
+
+ updateReactionButtons(video.id,like,dislike);
+ loadComments(video.id,commentList);
+
+ return card;
+}
+
+function renderVideos(){
+ const container=$("videos");
+ container.replaceChildren();
+
+ const maxPage=Math.max(1,Math.ceil(filteredVideos.length/PAGE_SIZE));
+ if(currentPage>maxPage)currentPage=maxPage;
+
+ const start=(currentPage-1)*PAGE_SIZE;
+ const pageVideos=filteredVideos.slice(start,start+PAGE_SIZE);
+
+ if(!pageVideos.length){
+  container.append(element("p","No videos found."));
+  $("pageInfo").textContent="Page 1 of 1";
+ }else{
+  pageVideos.forEach(video=>container.append(makeVideoCard(video)));
+  $("pageInfo").textContent="Page "+currentPage+" of "+maxPage;
+ }
+
+ $("prevPage").disabled=currentPage<=1;
+ $("nextPage").disabled=currentPage>=maxPage;
+}
+
+function skipVideo(player,seconds){
+ if(!player.src&&player.dataset.src){
+  player.src=player.dataset.src;
+  player.load();
+ }
+ if(!player.duration)return;
+ player.currentTime=Math.max(0,Math.min(player.duration,player.currentTime+seconds));
+}
+
+async function openFullscreen(playerWrap){
+ try{
+  if(playerWrap.requestFullscreen){
+   await playerWrap.requestFullscreen();
+  }
+ }catch(error){
+  console.log(error);
+ }
+}
+
+function toggleTheater(){
+ document.body.classList.toggle("theater-mode");
+}
+
+function formatTime(seconds){
+ if(!Number.isFinite(seconds))return "0:00";
+ const hours=Math.floor(seconds/3600);
+ const minutes=Math.floor((seconds%3600)/60);
+ const secs=Math.floor(seconds%60).toString().padStart(2,"0");
+ return hours?hours+":"+minutes.toString().padStart(2,"0")+":"+secs:
+  minutes+":"+secs;
+}
+
+/* CONTINUE WATCHING */
+function getWatchProgress(){
+ try{return JSON.parse(localStorage.getItem(WATCH_KEY)||"{}");}
+ catch(e){return {};}
+}
+
+function saveWatchProgress(id,current,duration){
+ if(!duration||current<5)return;
+
+ const progress=getWatchProgress();
+ progress[id]={
+  current:current,
+  duration:duration,
+  updated:Date.now()
+ };
+
+ localStorage.setItem(WATCH_KEY,JSON.stringify(progress));
+}
+
+function removeWatchProgress(id){
+ const progress=getWatchProgress();
+ delete progress[id];
+ localStorage.setItem(WATCH_KEY,JSON.stringify(progress));
+}
+
+function removeLocalVideo(id){
+ removeWatchProgress(id);
+ saveLocalList(SAVED_KEY,getLocalList(SAVED_KEY).filter(x=>x!==id));
+}
+
+function renderContinueWatching(){
+ const container=$("continueVideos");
+ container.replaceChildren();
+
+ const progress=getWatchProgress();
+
+ const entries=Object.entries(progress)
+  .sort((a,b)=>(b[1].updated||0)-(a[1].updated||0));
+
+ let count=0;
+
+ entries.forEach(([id,item])=>{
+  const video=allVideos.find(v=>v.id===id);
+  if(!video)return;
+
+  const card=makeVideoCard(video);
+  const note=element("p","Continue from "+formatTime(item.current));
+  note.className="small";
+  card.insertBefore(note,card.children[1]);
+
+  container.append(card);
+  count++;
+ });
+
+ if(!count)container.append(element("p","No videos to continue watching yet."));
+}
+
+/* WATCH LATER */
+function isSaved(id){
+ return getLocalList(SAVED_KEY).includes(id);
+}
+
+function toggleSaved(id){
+ let saved=getLocalList(SAVED_KEY);
+ if(saved.includes(id)){
+  saved=saved.filter(x=>x!==id);
+ }else{
+  saved.push(id);
+ }
+ saveLocalList(SAVED_KEY,saved);
+}
+
+function renderWatchLater(){
+ const container=$("savedVideos");
+ container.replaceChildren();
+
+ const saved=getLocalList(SAVED_KEY);
+ let count=0;
+
+ saved.forEach(id=>{
+  const video=allVideos.find(v=>v.id===id);
+  if(!video)return;
+
+  container.append(makeVideoCard(video));
+  count++;
+ });
+
+ if(!count)container.append(element("p","Your Watch Later list is empty."));
+}
+
+/* REACTIONS */
+async function updateReactionButtons(videoId,like,dislike){
+ const {data,error}=await db.from("reactions")
+  .select("reaction").eq("video_id",videoId);
+
+ if(error)return;
+ updateReactionCounts(data,like,dislike);
+}
+
+function updateReactionCounts(data,like,dislike){
+ const likes=(data||[]).filter(x=>x.reaction==="like").length;
+ const dislikes=(data||[]).filter(x=>x.reaction==="dislike").length;
+
+ like.textContent="👍 Like ("+likes+")";
+ dislike.textContent="👎 Dislike ("+dislikes+")";
+}
+
+async function react(videoId,reaction,like,dislike){
+ like.disabled=true;
+ dislike.disabled=true;
+
+ try{
+  const {error}=await db.from("reactions").upsert({
+   video_id:videoId,
+   reaction:reaction,
+   visitor_id:visitorId()
+  },{onConflict:"video_id,visitor_id"});
+
+  if(error)throw error;
+
+  await updateReactionButtons(videoId,like,dislike);
+ }catch(error){
+  alert("Reaction failed: "+error.message);
+ }finally{
+  like.disabled=false;
+  dislike.disabled=false;
+ }
+}
+
+/* COMMENTS - CURRENT DATABASE VERSION */
+async function addComment(videoId,input,list){
+ const comment=input.value.trim();
+ if(!comment)return;
+
+ const send=input.nextElementSibling;
+ send.disabled=true;
+
+ try{
+  const {error}=await db.from("comments").insert({
+   video_id:videoId,
+   comment:comment
+  });
+
+  if(error)throw error;
+
+  input.value="";
+  await loadComments(videoId,list);
+ }catch(error){
+  alert("Comment failed: "+error.message);
+ }finally{
+  send.disabled=false;
+ }
+}
+
+async function loadComments(videoId,list){
+ const {data,error}=await db.from("comments")
+  .select("comment,created_at")
+  .eq("video_id",videoId)
+  .order("created_at",{ascending:true});
+
+ list.replaceChildren();
+
+ if(error){
+  list.append(element("p","Could not load comments."));
+  return;
+ }
+
+ if(!data||!data.length){
+  list.append(element("p","No comments yet."));
+  return;
+ }
+
+ data.forEach(item=>{
+  const row=element("div");
+  row.className="comment-item";
+
+  const text=element("p",item.comment);
+  row.append(text);
+
+  if(item.created_at){
+   const date=element("small",new Date(item.created_at).toLocaleString());
+   date.className="small";
+   row.append(date);
+  }
+
+  list.append(row);
+ });
+}
+
+/* AUTH EVENTS */
+db.auth.onAuthStateChange(()=>{
+ setTimeout(async()=>{
+  await checkAdmin();
+  await loadVideos();
+ },0);
+});
+
+/* INITIAL START */
+(async function init(){
+ visitorId();
+ await checkAdmin();
+ await loadVideos();
+})();
+</script>
+</body>
+</html>
