@@ -1,2 +1,2 @@
 # Vidohub
-Best video in hub
+Adult game hub
