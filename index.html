@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,46 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BestVido Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
 header{background:#1b1b1b;padding:18px;color:#ff3939;font-size:25px;font-weight:bold}
-nav{display:flex;gap:22px;padding:15px;background:#202020;overflow:auto}
-nav a{color:white;text-decoration:none;white-space:nowrap}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;background:#292929;border:0;border-radius:7px;color:white;font-size:15px}
-button{padding:10px 13px;border:0;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:#e52d35;color:white}
-.secondary{background:#444;color:white}
+nav{display:flex;gap:20px;padding:14px 15px;background:#202020;overflow:auto;position:sticky;top:0;z-index:5}
+nav a{color:#fff;text-decoration:none;white-space:nowrap;font-weight:bold;font-size:14px}
+nav a:hover{color:#ff5252}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;background:#292929;border:0;border-radius:7px;color:#fff;font-size:15px}
+textarea{min-height:74px;resize:vertical}
+button{padding:10px 14px;border:0;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer;font-size:14px}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:#e52d35;color:#fff}
+.secondary{background:#444;color:#fff}
+.delete{background:#b00020;color:#fff}
 .search,.panel{padding:15px}
 .panel{background:#202020;margin:15px;border-radius:10px}
-h2{padding:0 15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:12px}
-.card{background:#222;border-radius:8px;overflow:hidden;padding:12px;min-width:0}
-.card video{width:100%;max-height:300px;background:#000;display:block}
-.card img{width:100%;max-height:190px;object-fit:cover;border-radius:6px;background:#080808}
-.card h3{overflow-wrap:anywhere}
-.card p{overflow-wrap:anywhere;white-space:pre-wrap}
-.small{font-size:12px;color:#aaa}
-.hidden{display:none!important}
-.age{position:fixed;inset:0;background:#090909;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px;text-align:center}
+h2,h3,h4{margin-top:4px}
+h2.section-title{padding:0 15px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:12px}
+.card{background:#222;border-radius:8px;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card video{width:100%;max-height:300px;background:#000;border-radius:6px}
+.card img{width:100%;max-height:180px;object-fit:cover;border-radius:6px;background:#080808}
+.card h3,.card p{margin:0;overflow-wrap:anywhere}
+.card p{white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row > *{flex:1 1 auto}
+.row select.compact{width:auto;min-width:120px}
+.age{position:fixed;inset:0;background:#090909;display:flex;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center}
 .agebox{max-width:380px;background:#202020;padding:30px 22px;border-radius:12px}
-.agebox h1{color:#ff3939}
+.agebox h1{color:#ff3939;margin-top:0}
 footer{text-align:center;padding:25px;color:#999}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0}
-.tools button{flex:1}
-.tools select{width:auto;min-width:95px;flex:1}
-.video-info{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.pagination{text-align:center;padding:15px}
-.pagination button{min-width:90px}
-.section-title{padding:0 15px}
-.theater{position:fixed!important;inset:0!important;z-index:20!important;background:#000!important;padding:12px!important;overflow:auto!important;border-radius:0!important}
-.theater video{max-height:75vh}
-.status{padding:0 15px;color:#ffaaaa}
+.hidden{display:none!important}
+.small{font-size:12px;color:#aaa}
+.comment-item{background:#181818;padding:8px;border-radius:6px;margin-top:6px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#252525;color:#fff;padding:10px 16px;border-radius:8px;border:1px solid #e52d35;z-index:50;font-size:13px;max-width:92vw;text-align:center}
 </style>
 </head>
-
 <body>
 
 <div class="age" id="ageScreen">
@@ -62,21 +59,22 @@ footer{text-align:center;padding:25px;color:#999}
 <header>▶ BestVido Hub</header>
 
 <nav>
- <a href="#">Home</a>
+ <a href="#top">Home</a>
  <a href="#latest">Latest</a>
- <a href="#watchLater">Watch Later</a>
+ <a href="#watchLaterSection">Watch Later</a>
+ <a href="#continueSection">Continue Watching</a>
  <a href="#admin">Admin</a>
 </nav>
 
-<div class="search">
+<div id="top" class="search">
  <input id="search" placeholder="Search videos by title or description..." oninput="applyFilters()">
- <div class="tools">
-  <select id="sort" onchange="applyFilters()">
+ <div class="row">
+  <select id="sort" class="compact" onchange="applyFilters()">
    <option value="latest">Latest</option>
-   <option value="long">Long videos</option>
-   <option value="short">Short videos</option>
+   <option value="long">Long Videos</option>
+   <option value="short">Short Videos</option>
   </select>
-  <button class="secondary" onclick="clearSearch()">Clear Search</button>
+  <button class="secondary" onclick="clearSearch()">Clear</button>
  </div>
 </div>
 
@@ -87,30 +85,23 @@ footer{text-align:center;padding:25px;color:#999}
   <input id="password" type="password" placeholder="Password">
   <button class="primary" onclick="loginAdmin()">Login</button>
  </div>
-
  <div id="adminArea" class="hidden">
   <h3>Upload Video</h3>
   <input id="videoTitle" placeholder="Video title">
-  <textarea id="videoDescription" placeholder="Video description"></textarea>
+  <textarea id="videoDescription" placeholder="Video description (optional)"></textarea>
   <input id="thumbnailUrl" type="url" placeholder="Thumbnail image URL (optional)">
   <input id="videoFile" type="file" accept="video/mp4,video/webm">
-  <button class="primary" onclick="uploadVideo()">Upload Video</button>
+  <button id="uploadBtn" class="primary" onclick="uploadVideo()">Upload Video</button>
   <button class="secondary" onclick="logoutAdmin()">Logout</button>
  </div>
  <p id="status" class="small"></p>
 </section>
 
-<h2 id="latest">Latest Videos</h2>
-<p class="status small" id="resultInfo"></p>
+<h2 class="section-title" id="latest">Latest Videos</h2>
+<p class="section-title small" id="resultInfo"></p>
 <div class="grid" id="videos"></div>
 
-<div class="pagination">
- <button class="secondary" id="prevBtn" onclick="changePage(-1)">Previous</button>
- <span id="pageInfo">Page 1</span>
- <button class="secondary" id="nextBtn" onclick="changePage(1)">Next</button>
-</div>
-
-<section id="watchLater">
+<section id="watchLaterSection">
  <h2 class="section-title">Watch Later</h2>
  <div class="grid" id="savedVideos"></div>
 </section>
@@ -120,566 +111,550 @@ footer{text-align:center;padding:25px;color:#999}
  <div class="grid" id="continueVideos"></div>
 </section>
 
+<div id="toast" class="toast hidden"></div>
+
 <footer>© 2026 BestVido Hub</footer>
 
 <script>
 const SUPABASE_URL = "https://idfkhuyzyfwxchdiirxg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_UFuHwJgLhOOlXdjNlYt4zg_ishJszQP";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_EMAIL = "dipj7621@gmail.com";
+const BUCKET_NAME = "game-videos";
 
-const PAGE_SIZE = 16;
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let allVideos = [];
 let filteredVideos = [];
-let currentPage = 1;
 let isAdmin = false;
 
+function showToast(msg){
+ const el = document.getElementById("toast");
+ el.textContent = msg;
+ el.classList.remove("hidden");
+ clearTimeout(showToast._timer);
+ showToast._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
 function enterSite(){
- document.getElementById("ageScreen").style.display="none";
+ try { localStorage.setItem("bvh_age_ok", "1"); } catch (e) {}
+ document.getElementById("ageScreen").style.display = "none";
 }
+
 function exitSite(){
- window.location.href="https://www.google.com/";
+ window.location.href = "https://www.google.com/";
 }
-function status(message){
- document.getElementById("status").textContent=message;
+
+function setStatus(msg){
+ document.getElementById("status").textContent = msg;
 }
-function element(tag,text){
- const el=document.createElement(tag);
- if(text!==undefined)el.textContent=text;
- return el;
+
+function el(tag, text){
+ const node = document.createElement(tag);
+ if (text !== undefined) node.textContent = text;
+ return node;
 }
-function readStore(key,fallback){
- try{return JSON.parse(localStorage.getItem(key))||fallback}
- catch(e){return fallback}
+
+function readStore(key, fallback){
+ try {
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : fallback;
+ } catch (e) {
+  return fallback;
+ }
 }
-function saveStore(key,value){
- try{localStorage.setItem(key,JSON.stringify(value))}
- catch(e){}
+
+function saveStore(key, value){
+ try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
 }
+
 function visitorId(){
- let id=localStorage.getItem("bvh_visitor");
- if(!id){
-  id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
-  localStorage.setItem("bvh_visitor",id);
+ let id = readStore("bvh_visitor_id", "");
+ if (!id) {
+  id = (crypto && crypto.randomUUID)
+   ? crypto.randomUUID()
+   : ("v_" + Date.now() + "_" + Math.random().toString(36).slice(2));
+  saveStore("bvh_visitor_id", id);
  }
  return id;
 }
 
-/* ADMIN */
+/* AUTH */
 async function checkAdmin(){
- const {data:{session}}=await db.auth.getSession();
- isAdmin=!!(session && session.user.email===ADMIN_EMAIL);
- document.getElementById("loginArea").classList.toggle("hidden",isAdmin);
- document.getElementById("adminArea").classList.toggle("hidden",!isAdmin);
+ const { data, error } = await db.auth.getSession();
+ const session = !error && data ? data.session : null;
+ isAdmin = !!(session && session.user && (session.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
+ document.getElementById("loginArea").classList.toggle("hidden", isAdmin);
+ document.getElementById("adminArea").classList.toggle("hidden", !isAdmin);
+ return isAdmin;
 }
+
 async function loginAdmin(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(email!==ADMIN_EMAIL){status("Wrong admin email.");return}
- if(!password){status("Enter your password.");return}
- status("Logging in...");
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){status(error.message);return}
- status("Admin login successful.");
- await checkAdmin();
- renderVideos();
-}
-async function logoutAdmin(){
- await db.auth.signOut();
- status("Logged out.");
- await checkAdmin();
- renderVideos();
-}
-
-/* VIDEO UPLOAD */
-async function uploadVideo(){
- const {data:{session}}=await db.auth.getSession();
- if(!session || session.user.email!==ADMIN_EMAIL){
-  status("Admin login required.");return;
- }
- const title=document.getElementById("videoTitle").value.trim();
- const description=document.getElementById("videoDescription").value.trim();
- const thumbnail=document.getElementById("thumbnailUrl").value.trim();
- const file=document.getElementById("videoFile").files[0];
-
- if(!title || !file){status("Enter title and select video.");return}
- if(file.size>50*1024*1024){status("Maximum video size is 50 MB.");return}
- if(!["video/mp4","video/webm"].includes(file.type)){
-  status("Only MP4 and WebM videos allowed.");return
- }
- if(thumbnail && !/^https?:\/\//i.test(thumbnail)){
-  status("Enter a valid thumbnail URL.");return
- }
-
- status("Uploading video...");
- const path=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const {error:uploadError}=await db.storage.from("game-videos").upload(path,file);
- if(uploadError){status(uploadError.message);return}
-
- const {data:urlData}=db.storage.from("game-videos").getPublicUrl(path);
- const videoData={
-  title:title,
-  description:description,
-  video_url:urlData.publicUrl
- };
- if(thumbnail)videoData.thumbnail_url=thumbnail;
-
- const {error:saveError}=await db.from("videos").insert(videoData);
- if(saveError){
-  status("Database error: "+saveError.message);
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+  setStatus("Wrong admin email.");
   return;
  }
-
- status("Video uploaded successfully!");
- document.getElementById("videoTitle").value="";
- document.getElementById("videoDescription").value="";
- document.getElementById("thumbnailUrl").value="";
- document.getElementById("videoFile").value="";
+ if (!password) {
+  setStatus("Enter your password.");
+  return;
+ }
+ setStatus("Logging in...");
+ const { error } = await db.auth.signInWithPassword({ email, password });
+ if (error) {
+  setStatus(error.message);
+  return;
+ }
+ document.getElementById("password").value = "";
+ setStatus("Admin login successful.");
+ await checkAdmin();
  await loadVideos();
 }
 
-/* LOAD VIDEOS */
-async function loadVideos(){
- const container=document.getElementById("videos");
- container.replaceChildren(element("p","Loading videos..."));
+async function logoutAdmin(){
+ await db.auth.signOut();
+ setStatus("Logged out.");
+ await checkAdmin();
+ await loadVideos();
+}
 
- const {data,error}=await db.from("videos")
-  .select("*").order("created_at",{ascending:false});
-
- if(error){
-  container.replaceChildren(element("p","Error loading videos: "+error.message));
+/* UPLOAD & DELETE */
+async function uploadVideo(){
+ if (!(await checkAdmin())) {
+  setStatus("Admin login required.");
   return;
  }
- allVideos=data||[];
+
+ const title = document.getElementById("videoTitle").value.trim();
+ const description = document.getElementById("videoDescription").value.trim();
+ const thumbnailUrl = document.getElementById("thumbnailUrl").value.trim();
+ const file = document.getElementById("videoFile").files[0];
+ const btn = document.getElementById("uploadBtn");
+
+ if (!title || !file) {
+  setStatus("Enter title and select a video file.");
+  return;
+ }
+ if (file.size > 50 * 1024 * 1024) {
+  setStatus("Maximum video size is 50 MB.");
+  return;
+ }
+ if (!["video/mp4", "video/webm"].includes(file.type)) {
+  setStatus("Only MP4 and WebM videos allowed.");
+  return;
+ }
+ if (thumbnailUrl && !/^https?:\/\//i.test(thumbnailUrl)) {
+  setStatus("Thumbnail URL must start with http:// or https://");
+  return;
+ }
+
+ btn.disabled = true;
+ setStatus("Uploading video...");
+
+ const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+ const filePath = Date.now() + "_" + cleanName;
+
+ const { error: upErr } = await db.storage
+  .from(BUCKET_NAME)
+  .upload(filePath, file, { contentType: file.type, upsert: false });
+
+ if (upErr) {
+  btn.disabled = false;
+  setStatus("Storage upload error: " + upErr.message);
+  return;
+ }
+
+ const { data: urlData } = db.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+ const payload = {
+  title,
+  description: description || null,
+  thumbnail_url: thumbnailUrl || null,
+  video_url: urlData.publicUrl
+ };
+
+ const { error: dbErr } = await db.from("videos").insert(payload);
+ btn.disabled = false;
+
+ if (dbErr) {
+  await db.storage.from(BUCKET_NAME).remove([filePath]).catch(() => {});
+  setStatus("Database error: " + dbErr.message);
+  return;
+ }
+
+ setStatus("Video uploaded successfully!");
+ showToast("Video uploaded!");
+ document.getElementById("videoTitle").value = "";
+ document.getElementById("videoDescription").value = "";
+ document.getElementById("thumbnailUrl").value = "";
+ document.getElementById("videoFile").value = "";
+ await loadVideos();
+}
+
+async function deleteVideo(video){
+ if (!(await checkAdmin())) {
+  setStatus("Admin login required.");
+  return;
+ }
+ if (!confirm('Delete "' + video.title + '" permanently?')) return;
+
+ setStatus("Deleting video...");
+
+ const marker = "/storage/v1/object/public/" + BUCKET_NAME + "/";
+ const src = String(video.video_url || "");
+ const idx = src.indexOf(marker);
+ if (idx !== -1) {
+  const filePath = decodeURIComponent(src.substring(idx + marker.length));
+  const { error: stErr } = await db.storage.from(BUCKET_NAME).remove([filePath]);
+  if (stErr) setStatus("Storage warning: " + stErr.message);
+ }
+
+ const { error: delErr } = await db.from("videos").delete().eq("id", video.id);
+ if (delErr) {
+  setStatus("Delete error: " + delErr.message);
+  return;
+ }
+
+ setStatus("Video deleted.");
+ showToast("Video deleted.");
+ await loadVideos();
+}
+
+/* LOAD, FILTER & RENDER */
+async function loadVideos(){
+ const container = document.getElementById("videos");
+ container.replaceChildren(el("p", "Loading videos..."));
+
+ const { data, error } = await db
+  .from("videos")
+  .select("*")
+  .order("created_at", { ascending: false });
+
+ if (error) {
+  container.replaceChildren(el("p", "Error: " + error.message));
+  return;
+ }
+
+ allVideos = data || [];
+ await checkAdmin();
  applyFilters();
  renderSavedSections();
 }
 
-/* FILTER, SORT AND PAGINATION */
 function applyFilters(){
- const search=document.getElementById("search").value.trim().toLowerCase();
- const sort=document.getElementById("sort").value;
+ const q = document.getElementById("search").value.trim().toLowerCase();
+ const sort = document.getElementById("sort").value;
 
- filteredVideos=allVideos.filter(v=>
-  (v.title||"").toLowerCase().includes(search) ||
-  (v.description||"").toLowerCase().includes(search)
+ filteredVideos = allVideos.filter(v =>
+  (v.title || "").toLowerCase().includes(q) ||
+  (v.description || "").toLowerCase().includes(q)
  );
 
- if(sort==="long"){
-  filteredVideos.sort((a,b)=>(getDuration(b.id)-getDuration(a.id)));
- }else if(sort==="short"){
-  filteredVideos.sort((a,b)=>(getDuration(a.id)-getDuration(b.id)));
- }else{
-  filteredVideos.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if (sort === "long") {
+  filteredVideos.sort((a, b) => getDuration(b.id) - getDuration(a.id));
+ } else if (sort === "short") {
+  filteredVideos.sort((a, b) => getDuration(a.id) - getDuration(b.id));
+ } else {
+  filteredVideos.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
  }
 
- currentPage=1;
  renderVideos();
 }
+
 function clearSearch(){
- document.getElementById("search").value="";
- document.getElementById("sort").value="latest";
+ document.getElementById("search").value = "";
+ document.getElementById("sort").value = "latest";
  applyFilters();
 }
-function changePage(direction){
- const total=Math.max(1,Math.ceil(filteredVideos.length/PAGE_SIZE));
- currentPage=Math.min(total,Math.max(1,currentPage+direction));
- renderVideos();
- window.location.hash="latest";
-}
+
 function renderVideos(){
- const container=document.getElementById("videos");
+ const container = document.getElementById("videos");
  container.replaceChildren();
+ document.getElementById("resultInfo").textContent = filteredVideos.length + " video(s)";
 
- const totalPages=Math.max(1,Math.ceil(filteredVideos.length/PAGE_SIZE));
- if(currentPage>totalPages)currentPage=totalPages;
-
- const start=(currentPage-1)*PAGE_SIZE;
- const pageVideos=filteredVideos.slice(start,start+PAGE_SIZE);
-
- document.getElementById("pageInfo").textContent="Page "+currentPage+" of "+totalPages;
- document.getElementById("prevBtn").disabled=currentPage===1;
- document.getElementById("nextBtn").disabled=currentPage>=totalPages;
- document.getElementById("resultInfo").textContent=
-  filteredVideos.length+" video(s) found";
-
- if(!pageVideos.length){
-  container.append(element("p","No videos found."));
+ if (!filteredVideos.length) {
+  container.append(el("p", "No videos found."));
   return;
  }
 
- pageVideos.forEach(video=>container.append(createVideoCard(video)));
+ filteredVideos.forEach(video => container.append(createCard(video)));
 }
 
-/* VIDEO CARD */
-function createVideoCard(video){
- const card=element("div");
- card.className="card";
- card.id="video-"+video.id;
+function createCard(video){
+ const card = el("div");
+ card.className = "card";
+ card.id = "vid-" + video.id;
 
- const title=element("h3",video.title||"Untitled video");
+ card.append(el("h3", video.title || "Untitled video"));
 
- if(video.thumbnail_url){
-  const image=element("img");
-  image.src=video.thumbnail_url;
-  image.alt=video.title||"Video thumbnail";
-  image.loading="lazy";
-  image.onerror=()=>image.remove();
-  card.append(image);
+ if (video.thumbnail_url) {
+  const img = el("img");
+  img.src = video.thumbnail_url;
+  img.alt = video.title || "Thumbnail";
+  img.loading = "lazy";
+  img.onerror = () => img.remove();
+  card.append(img);
  }
 
- const player=element("video");
- player.src=video.video_url;
- player.controls=true;
- player.preload="metadata";
- player.playsInline=true;
+ const player = el("video");
+ player.src = video.video_url;
+ player.controls = true;
+ player.preload = "metadata";
+ player.playsInline = true;
 
- const savedTime=readStore("bvh_progress",{});
- const oldTime=Number(savedTime[video.id]||0);
- let duration=0;
+ const prog = readStore("bvh_progress", {});
+ const savedSec = Number(prog[video.id] || 0);
 
- player.addEventListener("loadedmetadata",()=>{
-  duration=player.duration||0;
-  if(duration>0){
-   saveDuration(video.id,duration);
-   if(oldTime>5 && oldTime<duration-5){
-    const resume=element("button","▶ Resume from "+formatTime(oldTime));
-    resume.className="secondary";
-    resume.onclick=()=>{
-     player.currentTime=oldTime;
-     player.play().catch(()=>{});
-     resume.remove();
+ player.addEventListener("loadedmetadata", () => {
+  if (player.duration > 0) {
+   saveDuration(video.id, player.duration);
+   durLabel.textContent = "Duration: " + formatTime(player.duration);
+   if (savedSec > 5 && savedSec < player.duration - 5 && !card.querySelector(".resume-btn")) {
+    const resBtn = el("button", "▶ Resume (" + formatTime(savedSec) + ")");
+    resBtn.className = "secondary resume-btn";
+    resBtn.onclick = () => {
+     player.currentTime = savedSec;
+     player.play().catch(() => {});
+     resBtn.remove();
     };
-    card.insertBefore(resume,player);
+    card.insertBefore(resBtn, player);
    }
   }
  });
 
- player.addEventListener("timeupdate",()=>{
-  if(player.duration>0 && !player.ended){
-   const progress=readStore("bvh_progress",{});
-   progress[video.id]=player.currentTime;
-   saveStore("bvh_progress",progress);
+ let lastSave = 0;
+ player.addEventListener("timeupdate", () => {
+  const now = Date.now();
+  if (player.duration > 0 && !player.ended && now - lastSave > 1500) {
+   lastSave = now;
+   const p = readStore("bvh_progress", {});
+   p[video.id] = player.currentTime;
+   saveStore("bvh_progress", p);
    renderSavedSections();
   }
  });
 
- player.addEventListener("ended",()=>{
-  const progress=readStore("bvh_progress",{});
-  delete progress[video.id];
-  saveStore("bvh_progress",progress);
+ player.addEventListener("ended", () => {
+  const p = readStore("bvh_progress", {});
+  delete p[video.id];
+  saveStore("bvh_progress", p);
   renderSavedSections();
-  playNextVideo(video.id);
  });
 
- card.append(title,player);
+ card.append(player);
 
- const description=element("p",video.description||"");
- card.append(description);
+ if (video.description) card.append(el("p", video.description));
 
- const durationLabel=element("p","Duration: "+formatTime(getDuration(video.id)));
- durationLabel.className="small";
- card.append(durationLabel);
+ const durLabel = el("p", "Duration: " + formatTime(getDuration(video.id)));
+ durLabel.className = "small";
+ card.append(durLabel);
 
- const tools=element("div");
- tools.className="tools";
+ if (isAdmin) {
+  const delBtn = el("button", "🗑 Delete Video");
+  delBtn.className = "delete";
+  delBtn.onclick = () => deleteVideo(video);
+  card.append(delBtn);
+ }
 
- const back=element("button","↶ 10 sec");
- back.className="secondary";
- back.onclick=()=>player.currentTime=Math.max(0,player.currentTime-10);
+ const actRow = el("div");
+ actRow.className = "row";
 
- const forward=element("button","10 sec ↷");
- forward.className="secondary";
- forward.onclick=()=>player.currentTime=Math.min(player.duration||0,player.currentTime+10);
+ const likeBtn = el("button", "👍 Like (0)");
+ likeBtn.className = "primary";
+ const dislikeBtn = el("button", "👎 Dislike (0)");
+ dislikeBtn.className = "secondary";
+ likeBtn.onclick = () => react(video.id, "like", likeBtn, dislikeBtn);
+ dislikeBtn.onclick = () => react(video.id, "dislike", likeBtn, dislikeBtn);
 
- const speed=element("select");
- ["0.5","0.75","1","1.25","1.5","2"].forEach(value=>{
-  const option=element("option",value+"x");
-  option.value=value;
-  if(value==="1")option.selected=true;
-  speed.append(option);
- });
- speed.onchange=()=>player.playbackRate=Number(speed.value);
-
- const theater=element("button","Theater");
- theater.className="secondary";
- theater.onclick=()=>{
-  card.classList.toggle("theater");
-  theater.textContent=card.classList.contains("theater")?"Close Theater":"Theater";
- };
-
- const full=element("button","Fullscreen");
- full.className="secondary";
- full.onclick=()=>{
-  if(player.requestFullscreen)player.requestFullscreen();
-  else if(player.webkitEnterFullscreen)player.webkitEnterFullscreen();
- };
-
- tools.append(back,forward,speed,theater,full);
- card.append(tools);
-
- const actions=element("div");
- actions.className="tools";
-
- const like=element("button","👍 Like");
- like.className="primary";
- const dislike=element("button","👎 Dislike");
- dislike.className="secondary";
-
- like.onclick=()=>react(video.id,"like",like,dislike);
- dislike.onclick=()=>react(video.id,"dislike",like,dislike);
-
- const watchLater=element("button");
- watchLater.className="secondary";
- updateWatchLaterButton(watchLater,video.id);
- watchLater.onclick=()=>{
+ const wlBtn = el("button");
+ wlBtn.className = "secondary";
+ setWlText(wlBtn, video.id);
+ wlBtn.onclick = () => {
   toggleWatchLater(video.id);
-  updateWatchLaterButton(watchLater,video.id);
+  setWlText(wlBtn, video.id);
   renderSavedSections();
  };
 
- const share=element("button","Share");
- share.className="secondary";
- share.onclick=()=>shareVideo(video.id);
+ const shareBtn = el("button", "Share");
+ shareBtn.className = "secondary";
+ shareBtn.onclick = () => shareVideo(video.id);
 
- actions.append(like,dislike,watchLater,share);
+ actRow.append(likeBtn, dislikeBtn, wlBtn, shareBtn);
+ card.append(actRow);
 
- if(isAdmin){
-  const remove=element("button","Delete Video");
-  remove.className="secondary";
-  remove.onclick=()=>deleteVideo(video);
-  actions.append(remove);
- }
+ const cInput = el("input");
+ cInput.placeholder = "Write a comment...";
+ const cSend = el("button", "Comment");
+ cSend.className = "primary";
+ const cList = el("div");
+ cList.className = "small";
+ cSend.onclick = () => addComment(video.id, cInput, cList);
 
- card.append(actions);
+ card.append(cInput, cSend, cList);
 
- const commentsTitle=element("h4","Comments");
- const commentInput=element("input");
- commentInput.placeholder="Write a comment...";
- const send=element("button","Comment");
- send.className="primary";
- const commentList=element("div");
- commentList.className="small";
-
- send.onclick=()=>addComment(video.id,commentInput,commentList);
- card.append(commentsTitle,commentInput,send,commentList);
-
- loadReactionCounts(video.id,like,dislike);
- loadComments(video.id,commentList);
+ loadReactions(video.id, likeBtn, dislikeBtn);
+ loadComments(video.id, cList);
 
  return card;
 }
 
-/* REACTIONS */
-async function loadReactionCounts(videoId,like,dislike){
- const {data,error}=await db.from("reactions")
-  .select("reaction").eq("video_id",videoId);
- if(error)return;
- const rows=data||[];
- const likes=rows.filter(r=>r.reaction==="like").length;
- const dislikes=rows.filter(r=>r.reaction==="dislike").length;
- like.textContent="👍 Like ("+likes+")";
- dislike.textContent="👎 Dislike ("+dislikes+")";
-}
-async function react(videoId,reaction,like,dislike){
- const {error}=await db.from("reactions").upsert({
-  video_id:videoId,
-  reaction:reaction,
-  visitor_id:visitorId()
- },{onConflict:"video_id,visitor_id"});
-
- if(error){alert(error.message);return}
- await loadReactionCounts(videoId,like,dislike);
+/* REACTIONS & COMMENTS */
+async function loadReactions(videoId, likeBtn, dislikeBtn){
+ const { data, error } = await db.from("reactions").select("reaction").eq("video_id", videoId);
+ if (error) return;
+ const rows = data || [];
+ const likes = rows.filter(r => r.reaction === "like").length;
+ const dislikes = rows.filter(r => r.reaction === "dislike").length;
+ likeBtn.textContent = "👍 Like (" + likes + ")";
+ dislikeBtn.textContent = "👎 Dislike (" + dislikes + ")";
 }
 
-/* COMMENTS */
-async function addComment(videoId,input,list){
- const comment=input.value.trim();
- if(!comment)return;
-
- const {error}=await db.from("comments").insert({
-  video_id:videoId,
-  comment:comment
- });
- if(error){alert(error.message);return}
- input.value="";
- loadComments(videoId,list);
+async function react(videoId, reaction, likeBtn, dislikeBtn){
+ likeBtn.disabled = true;
+ dislikeBtn.disabled = true;
+ const { error } = await db.from("reactions").upsert({
+  video_id: videoId,
+  reaction,
+  visitor_id: visitorId()
+ }, { onConflict: "video_id,visitor_id" });
+ likeBtn.disabled = false;
+ dislikeBtn.disabled = false;
+ if (error) { setStatus("Reaction error: " + error.message); return; }
+ await loadReactions(videoId, likeBtn, dislikeBtn);
 }
-async function loadComments(videoId,list){
- const {data,error}=await db.from("comments")
-  .select("comment").eq("video_id",videoId)
-  .order("created_at",{ascending:true});
 
- list.replaceChildren();
- if(error){
-  list.append(element("p","Could not load comments."));
-  return;
+async function addComment(videoId, inputEl, listEl){
+ const text = inputEl.value.trim();
+ if (!text) return;
+ const { error } = await db.from("comments").insert({ video_id: videoId, comment: text });
+ if (error) { setStatus("Comment error: " + error.message); return; }
+ inputEl.value = "";
+ await loadComments(videoId, listEl);
+}
+
+async function loadComments(videoId, listEl){
+ listEl.replaceChildren();
+ const { data, error } = await db
+  .from("comments")
+  .select("comment")
+  .eq("video_id", videoId)
+  .order("created_at", { ascending: true });
+ if (error) { listEl.append(el("p", "Could not load comments.")); return; }
+ for (const item of data || []) {
+  const row = el("div", item.comment);
+  row.className = "comment-item";
+  listEl.append(row);
  }
- for(const item of data||[]){
-  list.append(element("p","💬 "+item.comment));
- }
 }
 
-/* DELETE VIDEO */
-async function deleteVideo(video){
- if(!isAdmin){alert("Admin login required.");return}
- if(!confirm("Delete this video?"))return;
-
- const {error}=await db.from("videos").delete().eq("id",video.id);
- if(error){alert(error.message);return}
-
- try{
-  const url=new URL(video.video_url);
-  const marker="/storage/v1/object/public/game-videos/";
-  const index=url.pathname.indexOf(marker);
-  if(index!==-1){
-   const path=decodeURIComponent(url.pathname.substring(index+marker.length));
-   await db.storage.from("game-videos").remove([path]);
-  }
- }catch(e){}
-
- alert("Video deleted.");
- await loadVideos();
-}
-
-/* WATCH LATER */
-function getWatchLater(){
- return readStore("bvh_watch_later",[]);
-}
+/* WATCH LATER, CONTINUE & HELPERS */
+function getWatchLater(){ return readStore("bvh_wl", []); }
 function toggleWatchLater(id){
- let list=getWatchLater();
- if(list.includes(id))list=list.filter(x=>x!==id);
+ let list = getWatchLater();
+ if (list.includes(id)) list = list.filter(x => x !== id);
  else list.unshift(id);
- saveStore("bvh_watch_later",list);
+ saveStore("bvh_wl", list);
 }
-function updateWatchLaterButton(button,id){
- button.textContent=getWatchLater().includes(id)?"✓ Saved":"＋ Watch Later";
+function setWlText(btn, id){
+ btn.textContent = getWatchLater().includes(id) ? "✓ Saved" : "＋ Watch Later";
 }
 
-/* CONTINUE WATCHING */
 function renderSavedSections(){
- const savedContainer=document.getElementById("savedVideos");
- const continueContainer=document.getElementById("continueVideos");
- savedContainer.replaceChildren();
- continueContainer.replaceChildren();
+ const savedWrap = document.getElementById("savedVideos");
+ const contWrap = document.getElementById("continueVideos");
+ savedWrap.replaceChildren();
+ contWrap.replaceChildren();
 
- const savedIds=getWatchLater();
- const progress=readStore("bvh_progress",{});
+ const savedIds = getWatchLater();
+ const saved = allVideos.filter(v => savedIds.includes(v.id));
+ if (!saved.length) savedWrap.append(el("p", "No saved videos yet."));
+ saved.forEach(v => savedWrap.append(createMiniCard(v, "▶ Open")));
 
- const saved=allVideos.filter(v=>savedIds.includes(v.id));
- const continuing=allVideos.filter(v=>
-  Number(progress[v.id]||0)>5
- );
-
- if(!saved.length)savedContainer.append(element("p","No saved videos yet."));
- saved.forEach(v=>savedContainer.append(createSmallCard(v)));
-
- if(!continuing.length)continueContainer.append(element("p","No videos to continue yet."));
- continuing.forEach(v=>{
-  const card=createSmallCard(v);
-  const time=element("p","Resume at "+formatTime(progress[v.id]));
-  time.className="small";
-  card.append(time);
-  continueContainer.append(card);
+ const prog = readStore("bvh_progress", {});
+ const continuing = allVideos.filter(v => Number(prog[v.id] || 0) > 5);
+ if (!continuing.length) contWrap.append(el("p", "No videos to continue yet."));
+ continuing.forEach(v => {
+  const c = createMiniCard(v, "▶ Resume");
+  c.append(el("p", "At " + formatTime(prog[v.id])));
+  c.lastChild.className = "small";
+  contWrap.append(c);
  });
 }
-function createSmallCard(video){
- const card=element("div");
- card.className="card";
- const title=element("h3",video.title||"Untitled");
- const open=element("button","▶ Open Video");
- open.className="primary";
- open.onclick=()=>{
-  const target=document.getElementById("video-"+video.id);
-  if(target){
-   target.scrollIntoView({behavior:"smooth"});
-   const player=target.querySelector("video");
-   if(player)player.play().catch(()=>{});
-  }else{
-   document.getElementById("search").value=video.title||"";
-   applyFilters();
-   setTimeout(()=>{
-    const target=document.getElementById("video-"+video.id);
-    if(target)target.scrollIntoView({behavior:"smooth"});
-   },200);
+
+function createMiniCard(video, btnLabel){
+ const c = el("div");
+ c.className = "card";
+ c.append(el("h3", video.title || "Untitled"));
+ const b = el("button", btnLabel);
+ b.className = "primary";
+ b.onclick = () => {
+  const target = document.getElementById("vid-" + video.id);
+  if (target) {
+   target.scrollIntoView({ behavior: "smooth" });
+   const p = target.querySelector("video");
+   if (p) p.play().catch(() => {});
   }
  };
- card.append(title,open);
- return card;
+ c.append(b);
+ return c;
 }
 
-/* VIDEO SHARING */
 async function shareVideo(id){
- const url=new URL(window.location.href);
- url.searchParams.set("video",id);
- try{
+ const url = new URL(window.location.href);
+ url.searchParams.set("video", id);
+ try {
   await navigator.clipboard.writeText(url.toString());
-  alert("Video link copied!");
- }catch(e){
-  prompt("Copy this video link:",url.toString());
+  showToast("Video link copied!");
+ } catch (e) {
+  showToast(url.toString());
  }
 }
 
-/* AUTO NEXT */
-function playNextVideo(id){
- const index=allVideos.findIndex(v=>v.id===id);
- if(index<0 || index>=allVideos.length-1)return;
- const next=allVideos[index+1];
- const target=document.getElementById("video-"+next.id);
- if(target){
-  target.scrollIntoView({behavior:"smooth"});
-  const player=target.querySelector("video");
-  if(player)player.play().catch(()=>{});
- }
-}
-
-/* DURATION HELPERS */
-function saveDuration(id,value){
- const durations=readStore("bvh_durations",{});
- durations[id]=value;
- saveStore("bvh_durations",durations);
+function saveDuration(id, val){
+ const d = readStore("bvh_durations", {});
+ d[id] = val;
+ saveStore("bvh_durations", d);
 }
 function getDuration(id){
- const durations=readStore("bvh_durations",{});
- return Number(durations[id]||0);
+ return Number(readStore("bvh_durations", {})[id] || 0);
 }
-function formatTime(seconds){
- if(!Number.isFinite(seconds)||seconds<=0)return "Not available";
- seconds=Math.floor(seconds);
- const h=Math.floor(seconds/3600);
- const m=Math.floor((seconds%3600)/60);
- const s=seconds%60;
- return h>0?h+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):
-  m+":"+String(s).padStart(2,"0");
+function formatTime(sec){
+ if (!Number.isFinite(sec) || sec <= 0) return "Not available";
+ sec = Math.floor(sec);
+ const h = Math.floor(sec / 3600);
+ const m = Math.floor((sec % 3600) / 60);
+ const s = sec % 60;
+ return h > 0
+  ? h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0")
+  : m + ":" + String(s).padStart(2, "0");
 }
 
-/* OPEN SHARED VIDEO LINK */
 function openSharedVideo(){
- const id=new URLSearchParams(window.location.search).get("video");
- if(!id)return;
- const video=allVideos.find(v=>v.id===id);
- if(!video)return;
-
- filteredVideos=[video];
- currentPage=1;
+ const vid = new URLSearchParams(window.location.search).get("video");
+ if (!vid) return;
+ const found = allVideos.find(v => v.id === vid);
+ if (!found) return;
+ filteredVideos = [found];
  renderVideos();
-
- setTimeout(()=>{
-  const target=document.getElementById("video-"+id);
-  if(target)target.scrollIntoView({behavior:"smooth"});
- },300);
+ setTimeout(() => {
+  const target = document.getElementById("vid-" + vid);
+  if (target) target.scrollIntoView({ behavior: "smooth" });
+ }, 250);
 }
 
-/* START */
-db.auth.onAuthStateChange(()=>{
- checkAdmin();
+if (readStore("bvh_age_ok", "") === "1") {
+ document.getElementById("ageScreen").style.display = "none";
+}
+
+db.auth.onAuthStateChange(async () => {
+ await checkAdmin();
+ await loadVideos();
 });
-(async function start(){
+
+(async function init(){
  await checkAdmin();
  await loadVideos();
  openSharedVideo();
 })();
 </script>
-
 </body>
 </html>
