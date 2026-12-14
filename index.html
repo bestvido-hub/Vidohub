@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,6 +16,7 @@ input,textarea{width:100%;padding:12px;margin:6px 0;background:#292929;border:0;
 button{padding:12px 16px;border:0;border-radius:6px;font-weight:bold;margin:5px;cursor:pointer}
 .primary{background:#e52d35;color:white}
 .secondary{background:#444;color:white}
+.delete{background:#b00020;color:white}
 .search,.panel{padding:15px}
 .panel{background:#202020;margin:15px;border-radius:10px}
 h2{padding:0 15px}
@@ -108,12 +110,14 @@ async function loginAdmin(){
  if(error){status(error.message);return;}
  status("Admin login successful.");
  await checkAdmin();
+ loadVideos();
 }
 
 async function logoutAdmin(){
  await db.auth.signOut();
  status("Logged out.");
  await checkAdmin();
+ loadVideos();
 }
 
 async function uploadVideo(){
@@ -151,6 +155,51 @@ async function uploadVideo(){
  loadVideos();
 }
 
+async function deleteVideo(video){
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session || session.user.email!==ADMIN_EMAIL){
+  alert("Admin login required.");
+  return;
+ }
+
+ if(!confirm('Delete "'+video.title+'" permanently?'))return;
+
+ status("Deleting video...");
+
+ const marker="/storage/v1/object/public/game-videos/";
+ const position=video.video_url.indexOf(marker);
+
+ if(position===-1){
+  status("Could not find video file path.");
+  return;
+ }
+
+ const filePath=decodeURIComponent(video.video_url.substring(position+marker.length));
+
+ const {error:dbError}=await db.from("videos")
+  .delete()
+  .eq("id",video.id);
+
+ if(dbError){
+  status("Database delete error: "+dbError.message);
+  return;
+ }
+
+ const {error:storageError}=await db.storage
+  .from("game-videos")
+  .remove([filePath]);
+
+ if(storageError){
+  status("Video record deleted, but storage file could not be deleted: "+storageError.message);
+  loadVideos();
+  return;
+ }
+
+ status("Video deleted successfully.");
+ loadVideos();
+}
+
 function visitorId(){
  let id=localStorage.getItem("bvh_visitor");
  if(!id){id=crypto.randomUUID();localStorage.setItem("bvh_visitor",id);}
@@ -173,6 +222,9 @@ async function loadVideos(){
  if(error){container.append(element("p","Error: "+error.message));return;}
  if(!data || data.length===0){container.append(element("p","No videos uploaded yet."));return;}
 
+ const {data:{session}}=await db.auth.getSession();
+ const isAdmin=!!session && session.user.email===ADMIN_EMAIL;
+
  for(const video of data){
   const card=element("div");
   card.className="card";
@@ -186,6 +238,13 @@ async function loadVideos(){
   card.append(title,player);
 
   if(video.description)card.append(element("p",video.description));
+
+  if(isAdmin){
+   const deleteBtn=element("button","🗑 Delete Video");
+   deleteBtn.className="delete";
+   deleteBtn.onclick=()=>deleteVideo(video);
+   card.append(deleteBtn);
+  }
 
   const like=element("button","👍 Like");
   const dislike=element("button","👎 Dislike");
