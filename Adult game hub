@@ -3,208 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="BestVido Hub - Watch latest game videos, episodes, playlists, and walkthroughs.">
-<meta property="og:title" content="BestVido Hub">
-<meta property="og:description" content="Watch latest game videos, playlists, and episodes on BestVido Hub.">
-<meta property="og:type" content="website">
-<title>BestVido Hub — Game Videos & Playlists</title>
+<title>BestVido Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
-header{background:#1b1b1b;padding:18px;color:#ff3939;font-size:25px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.user-chip{font-size:13px;background:#262626;padding:6px 10px;border-radius:999px;color:#eee;display:inline-flex;align-items:center;gap:8px}
-.user-chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
-nav{display:flex;gap:18px;padding:14px 15px;background:#202020;overflow:auto;position:sticky;top:0;z-index:5}
-nav a{color:#fff;text-decoration:none;white-space:nowrap;font-weight:bold;font-size:14px}
-nav a:hover{color:#ff5252}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;background:#292929;border:0;border-radius:7px;color:#fff;font-size:15px}
-textarea{min-height:76px;resize:vertical}
-button{padding:11px 14px;border:0;border-radius:6px;font-weight:bold;margin:4px;cursor:pointer;font-size:14px}
-button:disabled{opacity:.55;cursor:not-allowed}
-.primary{background:#e52d35;color:#fff}
-.secondary{background:#444;color:#fff}
-.delete{background:#b00020;color:#fff}
+body{margin:0;background:#111;color:white;font-family:Arial}
+header{background:#1b1b1b;padding:18px;color:#ff3939;font-size:25px;font-weight:bold}
+nav{display:flex;gap:22px;padding:15px;background:#202020;overflow:auto}
+nav a{color:white;text-decoration:none;white-space:nowrap}
+input,textarea{width:100%;padding:12px;margin:6px 0;background:#292929;border:0;border-radius:7px;color:white;font-size:15px}
+button{padding:12px 16px;border:0;border-radius:6px;font-weight:bold;margin:5px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.primary{background:#e52d35;color:white}
+.secondary{background:#444;color:white}
+.delete{background:#b00020;color:white}
 .search,.panel{padding:15px}
 .panel{background:#202020;margin:15px;border-radius:10px}
-h2,h3,h4{margin-top:6px}
-h2.section-head{padding:0 15px;margin-top:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:12px}
-.card{background:#222;border-radius:8px;overflow:hidden;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
-.card video{width:100%;max-height:300px;background:#000;border-radius:6px}
-.thumb{width:100%;max-height:175px;object-fit:cover;border-radius:6px;background:#090909}
-.age{position:fixed;inset:0;background:#090909;display:flex;align-items:center;justify-content:center;z-index:20;padding:20px;text-align:center}
+h2{padding:0 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:12px}
+.card{background:#222;border-radius:8px;overflow:hidden;padding:12px}
+.card video{width:100%;max-height:300px;background:#000}
+.card img{width:100%;max-height:180px;object-fit:cover;border-radius:6px;margin-bottom:8px;background:#080808}
+.age{position:fixed;inset:0;background:#090909;display:flex;align-items:center;justify-content:center;z-index:10;padding:20px;text-align:center}
 .agebox{max-width:380px;background:#202020;padding:30px 22px;border-radius:12px}
-.agebox h1{color:#ff3939;margin-top:0}
+.agebox h1{color:#ff3939}
 footer{text-align:center;padding:25px;color:#999}
-.hidden{display:none!important}
-.small{font-size:12px;color:#bbb}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.row > *{flex:1 1 auto}
-.row select.compact{width:auto;min-width:120px}
-.pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:15px;flex-wrap:wrap}
-.pagination button{min-width:95px}
-.theater{position:fixed!important;inset:0!important;z-index:30!important;background:#000!important;padding:14px!important;overflow:auto!important;border-radius:0!important}
-.theater video{max-height:70vh}
-.chapters{display:flex;flex-wrap:wrap;gap:6px}
-.chap-btn{padding:6px 10px;font-size:12px;background:#323232;color:#fff;border-radius:5px;margin:0}
-.comment-box{background:#181818;padding:8px;border-radius:6px;margin-top:6px}
-.reply-box{margin-left:14px;padding-left:8px;border-left:2px solid #e52d35;margin-top:6px}
-.playlist-episodes{background:#181818;padding:10px;border-radius:8px;margin-top:6px}
-.ep-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #2b2b2b;font-size:13px}
-.ep-item:last-child{border-bottom:0}
-.ad-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
-.ad-card{background:#1e1e1e;border:1px solid #e52d35;border-radius:10px;padding:18px;max-width:440px;width:100%;text-align:center}
-.ad-card video{width:100%;max-height:240px;background:#000;border-radius:6px;margin:10px 0}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#262626;color:#fff;padding:10px 16px;border-radius:8px;border:1px solid #e52d35;z-index:60;font-size:13px;max-width:92vw;text-align:center}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
-.stat-box{background:#171717;padding:12px;border-radius:8px;text-align:center}
-.stat-num{font-size:20px;font-weight:bold;color:#ff4c4c}
+.hidden{display:none}
+.small{font-size:12px;color:#aaa}
 </style>
 </head>
 <body>
 
 <div class="age" id="ageScreen">
- <div class="agebox">
-  <h1>BestVido Hub</h1>
-  <h2>Are you 18 years or older?</h2>
-  <p>Please confirm your age before entering.</p>
-  <button class="primary" onclick="enterSite()">YES, ENTER</button>
-  <button class="secondary" onclick="exitSite()">NO, EXIT</button>
-  <p class="small">Age confirmation only. This does not replace legal age verification.</p>
- </div>
+<div class="agebox">
+<h1>BestVido Hub</h1>
+<h2>Are you 18 years or older?</h2>
+<p>Please confirm your age before entering.</p>
+<button class="primary" onclick="enterSite()">YES, ENTER</button>
+<button class="secondary" onclick="exitSite()">NO, EXIT</button>
+<p class="small">Age confirmation only. This does not replace legal age verification.</p>
+</div>
 </div>
 
-<div class="ad-overlay hidden" id="sponsorAdModal">
- <div class="ad-card">
-  <div class="small" style="color:#ff6b6b;font-weight:bold">SPONSOR ADVERTISEMENT</div>
-  <h3 id="adTitle">Sponsor Break</h3>
-  <p class="small" id="adDesc">Thanks for watching on BestVido Hub.</p>
-  <video id="adVideo" controls autoplay playsinline class="hidden"></video>
-  <p class="small" id="adTimer">Ad finishes in 10s...</p>
-  <a id="adLink" href="#" target="_blank" rel="noopener noreferrer" class="small" style="color:#ff7878;display:inline-block;margin-bottom:8px"></a>
-  <div>
-   <button id="adSkipBtn" class="secondary" onclick="finishSponsorAd(true)" disabled>Skip Ad (10s)</button>
-  </div>
- </div>
-</div>
-
-<header>
- <span>▶ BestVido Hub</span>
- <span id="userChip" class="user-chip">Guest Viewer</span>
-</header>
-
+<header>▶ BestVido Hub</header>
 <nav>
- <a href="#">Home</a>
- <a href="#latest">Latest</a>
- <a href="#playlistsSection">Playlists</a>
- <a href="#watchLaterSection">Watch Later</a>
- <a href="#continueSection">Continue Watching</a>
- <a href="#admin">Admin</a>
+<a href="#">Home</a>
+<a href="#latest">Latest</a>
+<a href="#watchLaterSection">Watch Later</a>
+<a href="#admin">Admin</a>
 </nav>
 
 <div class="search">
- <input id="search" placeholder="Search videos by title or description..." oninput="applyFilters()">
- <div class="row">
-  <select id="sort" class="compact" onchange="applyFilters()">
-   <option value="latest">Latest</option>
-   <option value="trending">Trending / Popular</option>
-   <option value="long">Long Videos</option>
-   <option value="short">Short Videos</option>
-  </select>
-  <button class="secondary" onclick="clearFilters()">Clear</button>
-  <button class="secondary" onclick="enableBrowserNotifications()">🔔 Alerts</button>
- </div>
+<input id="search" placeholder="Search videos..." oninput="searchVideos()">
 </div>
 
 <section id="admin" class="panel">
- <h2>Account & Admin Panel</h2>
-
- <div id="loginArea">
-  <p class="small">Sign in with Google for comments & replies, or use Admin credentials for uploading & managing content.</p>
-  <button class="secondary" onclick="loginWithGoogle()">Continue with Google</button>
-  <input id="email" type="email" placeholder="Admin Gmail">
-  <input id="password" type="password" placeholder="Password">
-  <button class="primary" onclick="loginAdmin()">Admin Login</button>
- </div>
-
- <div id="userArea" class="hidden">
-  <p class="small" id="signedInText"></p>
-  <button class="secondary" onclick="logoutUser()">Logout</button>
- </div>
-
- <div id="adminArea" class="hidden">
-  <h3>1. Upload Video</h3>
-  <input id="videoTitle" placeholder="Video title">
-  <textarea id="videoDescription" placeholder="Description (optional — add lines like 00:15 Mission 1 for chapters)"></textarea>
-  <input id="thumbnailUrl" type="url" placeholder="Thumbnail image URL (optional)">
-  <input id="videoChaptersInput" placeholder="Chapters (optional, e.g. 00:00 Intro, 01:20 Boss Fight, 04:00 Ending)">
-  <input id="videoFile" type="file" accept="video/mp4,video/webm">
-  <button id="uploadBtn" class="primary" onclick="uploadVideo()">Upload Video</button>
-
-  <hr style="border-color:#333;margin:16px 0">
-  <h3>2. Manage Playlists & Episodes</h3>
-  <input id="playlistTitle" placeholder="Game / Playlist title (e.g. Minecraft, Doomsday)">
-  <textarea id="playlistDesc" placeholder="Playlist description"></textarea>
-  <input id="playlistThumb" type="url" placeholder="Playlist thumbnail URL (optional)">
-  <button class="primary" onclick="createPlaylist()">Create Playlist</button>
-
-  <div style="margin-top:10px">
-   <label class="small">Add Episode to Playlist:</label>
-   <select id="epPlaylistSelect"></select>
-   <select id="epVideoSelect"></select>
-   <input id="epCustomTitle" placeholder="Episode title (optional)">
-   <button class="secondary" onclick="addEpisodeToPlaylist()">+ Add Episode</button>
-  </div>
-
-  <hr style="border-color:#333;margin:16px 0">
-  <h3>3. Sponsor Advertisement (10s / 6s Rule)</h3>
-  <input id="adTitleInput" placeholder="Sponsor title">
-  <input id="adDescInput" placeholder="Sponsor message / offer">
-  <input id="adVideoUrlInput" type="url" placeholder="Sponsor MP4/WebM URL (optional)">
-  <input id="adClickUrlInput" type="url" placeholder="Sponsor target link (optional)">
-  <button class="primary" onclick="saveSponsorAd()">Save Sponsor Ad</button>
-  <button class="secondary" onclick="clearSponsorAd()">Remove Sponsor Ad</button>
-
-  <hr style="border-color:#333;margin:16px 0">
-  <h3>4. Analytics & Reports Moderation</h3>
-  <div class="stat-grid" id="adminStats"></div>
-  <div id="adminReportsList" class="small"></div>
- </div>
-
- <p id="status" class="small"></p>
+<h2>Admin Login</h2>
+<div id="loginArea">
+<input id="email" type="email" placeholder="Admin Gmail">
+<input id="password" type="password" placeholder="Password">
+<button class="primary" onclick="loginAdmin()">Login</button>
+</div>
+<div id="adminArea" class="hidden">
+<h3>Upload Video</h3>
+<input id="videoTitle" placeholder="Video title">
+<textarea id="videoDescription" placeholder="Video description"></textarea>
+<input id="videoFile" type="file" accept="video/mp4,video/webm">
+<button id="uploadBtn" class="primary" onclick="uploadVideo()">Upload Video</button>
+<button class="secondary" onclick="logoutAdmin()">Logout</button>
+</div>
+<p id="status" class="small"></p>
 </section>
 
-<h2 class="section-head" id="latest">Latest Videos</h2>
-<p class="section-head small" id="resultInfo"></p>
+<h2 id="latest">Latest Videos</h2>
 <div class="grid" id="videos"></div>
 
-<div class="pagination">
- <button class="secondary" id="prevBtn" onclick="changePage(-1)">Previous</button>
- <span id="pageInfo">Page 1 of 1</span>
- <button class="secondary" id="nextBtn" onclick="changePage(1)">Next</button>
-</div>
-
-<section id="playlistsSection">
- <h2 class="section-head">Game Playlists & Episodes</h2>
- <div class="grid" id="playlistsGrid"></div>
- <h3 class="section-head">Suggested Videos</h3>
- <div class="grid" id="suggestedGrid"></div>
-</section>
-
 <section id="watchLaterSection">
- <h2 class="section-head">Watch Later & Followed Series</h2>
- <div id="followedSeriesBar" class="section-head small"></div>
- <div class="grid" id="savedVideos"></div>
+<h2>Watch Later</h2>
+<div class="grid" id="savedVideos"></div>
 </section>
-
-<section id="continueSection">
- <h2 class="section-head">Continue Watching</h2>
- <div class="grid" id="continueVideos"></div>
-</section>
-
-<div id="toast" class="toast hidden"></div>
 
 <footer>© 2026 BestVido Hub</footer>
 
@@ -213,1199 +90,325 @@ const SUPABASE_URL = "https://idfkhuyzyfwxchdiirxg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_UFuHwJgLhOOlXdjNlYt4zg_ishJszQP";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ADMIN_EMAIL = "dipj7621@gmail.com";
-const BUCKET_NAME = "game-videos";
-const PAGE_SIZE = 16;
 
-let allVideos = [];
-let filteredVideos = [];
-let currentPage = 1;
-let currentUser = null;
-let isAdmin = false;
-let pendingNextAction = null;
-let adCountdownTimer = null;
-
-function showToast(msg){
- const el = document.getElementById("toast");
- el.textContent = msg;
- el.classList.remove("hidden");
- clearTimeout(showToast._t);
- showToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
-}
-function status(msg){ document.getElementById("status").textContent = msg; }
-function el(tag, text){
- const node = document.createElement(tag);
- if(text !== undefined) node.textContent = text;
- return node;
-}
-function readStore(key, fallback){
- try{
-  const v = localStorage.getItem(key);
-  return v ? JSON.parse(v) : fallback;
- }catch(e){ return fallback; }
-}
-function saveStore(key, value){
- try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
-}
-function visitorId(){
- let id = localStorage.getItem("bvh_visitor");
- if(!id){
-  id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "_" + Math.random().toString(36).slice(2));
-  localStorage.setItem("bvh_visitor", id);
- }
- return id;
-}
+let cachedVideos = [];
 
 function enterSite(){
- saveStore("bvh_18_ok", true);
- document.getElementById("ageScreen").style.display = "none";
+ localStorage.setItem("bvh_age_ok","1");
+ document.getElementById("ageScreen").style.display="none";
 }
 function exitSite(){
- window.location.href = "https://www.google.com/";
+ window.location.href="https://www.google.com/";
+}
+function status(message){
+ document.getElementById("status").textContent=message;
 }
 
-/* AUTH */
-async function refreshAuthUI(){
- const { data: { session } } = await db.auth.getSession();
- currentUser = session && session.user ? session.user : null;
- isAdmin = !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-
- const chip = document.getElementById("userChip");
- const displayName = (currentUser && (currentUser.user_metadata?.full_name || currentUser.user_metadata?.name)) || (isAdmin ? "Admin" : (currentUser ? "Member" : "Guest Viewer"));
- const avatarUrl = currentUser && (currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture);
-
- chip.replaceChildren();
- if(avatarUrl){
-  const img = el("img");
-  img.src = avatarUrl;
-  img.alt = displayName;
-  img.referrerPolicy = "no-referrer";
-  img.onerror = () => img.remove();
-  chip.append(img);
- }
- chip.append(el("span", displayName));
-
- document.getElementById("loginArea").classList.toggle("hidden", !!currentUser);
- document.getElementById("userArea").classList.toggle("hidden", !currentUser);
- document.getElementById("adminArea").classList.toggle("hidden", !isAdmin);
- document.getElementById("signedInText").textContent = currentUser
-  ? ("Signed in as " + displayName + (isAdmin ? " (Admin)" : ""))
-  : "";
-
- if(isAdmin){
-  loadAdminExtras();
- }
-}
-
-async function loginWithGoogle(){
- status("Redirecting to Google sign-in...");
- const { error } = await db.auth.signInWithOAuth({
-  provider: "google",
-  options: { redirectTo: window.location.href.split("?")[0] }
- });
- if(error) status(error.message);
+async function checkAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+ const admin=!error && session && session.user && session.user.email===ADMIN_EMAIL;
+ document.getElementById("loginArea").classList.toggle("hidden",!!admin);
+ document.getElementById("adminArea").classList.toggle("hidden",!admin);
+ return !!admin;
 }
 
 async function loginAdmin(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- if(email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-  status("Wrong admin email.");
-  return;
- }
- if(!password){
-  status("Enter your password.");
-  return;
- }
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(email!==ADMIN_EMAIL){status("Wrong admin email.");return;}
+ if(!password){status("Enter your password.");return;}
  status("Logging in...");
- const { error } = await db.auth.signInWithPassword({ email, password });
- if(error){ status(error.message); return; }
- document.getElementById("password").value = "";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){status(error.message);return;}
+ document.getElementById("password").value="";
  status("Admin login successful.");
- await refreshAuthUI();
- renderVideos();
-}
-
-async function logoutUser(){
- await db.auth.signOut();
- status("Logged out.");
- await refreshAuthUI();
- renderVideos();
-}
-
-/* CHAPTERS & VIEWS */
-function parseChapters(video){
- const list = [];
- const rawExtra = readStore("bvh_chapters", {})[video.id] || "";
- const combined = [rawExtra, video.description || ""].join("\n");
- const regex = /(?:^|\n|,)\s*(\d{1,2}:)?(\d{1,2}):(\d{2})\s*[-–:]?\s*([^\n,]+)/g;
- let m;
- while((m = regex.exec(combined)) !== null){
-  const h = m[1] ? parseInt(m[1], 10) : 0;
-  const min = parseInt(m[2], 10);
-  const sec = parseInt(m[3], 10);
-  const totalSec = h * 3600 + min * 60 + sec;
-  const label = (m[4] || "").trim().slice(0, 40);
-  if(Number.isFinite(totalSec) && label){
-   list.push({ time: totalSec, label: formatTime(totalSec) + " " + label });
-  }
- }
- return list.slice(0, 12);
-}
-
-function getViewsMap(){ return readStore("bvh_views", {}); }
-function recordView(id){
- const views = getViewsMap();
- views[id] = (Number(views[id]) || 0) + 1;
- saveStore("bvh_views", views);
-}
-function getViews(id){ return Number(getViewsMap()[id] || 0); }
-
-/* UPLOAD & EDIT VIDEO */
-async function uploadVideo(){
- if(!isAdmin){ status("Admin login required."); return; }
- const title = document.getElementById("videoTitle").value.trim();
- const description = document.getElementById("videoDescription").value.trim();
- const thumbnail = document.getElementById("thumbnailUrl").value.trim();
- const chaptersText = document.getElementById("videoChaptersInput").value.trim();
- const file = document.getElementById("videoFile").files[0];
- const btn = document.getElementById("uploadBtn");
-
- if(!title || !file){ status("Enter title and select a video file."); return; }
- if(file.size > 50 * 1024 * 1024){ status("Maximum video size is 50 MB."); return; }
- if(!["video/mp4", "video/webm"].includes(file.type)){
-  status("Only MP4 and WebM videos allowed."); return;
- }
- if(thumbnail && !/^https?:\/\//i.test(thumbnail)){
-  status("Thumbnail URL must start with http:// or https://"); return;
- }
-
- btn.disabled = true;
- status("Uploading video to storage...");
- const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
- const path = Date.now() + "_" + safeName;
-
- const { error: upErr } = await db.storage.from(BUCKET_NAME).upload(path, file);
- if(upErr){ btn.disabled = false; status("Upload error: " + upErr.message); return; }
-
- const { data: urlData } = db.storage.from(BUCKET_NAME).getPublicUrl(path);
- const payload = { title, description, video_url: urlData.publicUrl };
- if(thumbnail) payload.thumbnail_url = thumbnail;
-
- const { data: inserted, error: dbErr } = await db.from("videos").insert(payload).select().single();
- btn.disabled = false;
- if(dbErr){ status("Database error: " + dbErr.message); return; }
-
- if(chaptersText && inserted?.id){
-  const chMap = readStore("bvh_chapters", {});
-  chMap[inserted.id] = chaptersText;
-  saveStore("bvh_chapters", chMap);
- }
-
- status("Video uploaded successfully!");
- document.getElementById("videoTitle").value = "";
- document.getElementById("videoDescription").value = "";
- document.getElementById("thumbnailUrl").value = "";
- document.getElementById("videoChaptersInput").value = "";
- document.getElementById("videoFile").value = "";
-
- notifyFollowers("New video uploaded: " + title);
+ await checkAdmin();
  await loadVideos();
 }
 
-async function editVideoMeta(video){
- if(!isAdmin){ showToast("Admin login required."); return; }
- const newTitle = prompt("Edit video title:", video.title || "");
- if(newTitle === null) return;
- const trimmedTitle = newTitle.trim();
- if(!trimmedTitle){ showToast("Title cannot be empty."); return; }
+async function logoutAdmin(){
+ await db.auth.signOut();
+ status("Logged out.");
+ await checkAdmin();
+ await loadVideos();
+}
 
- const newDesc = prompt("Edit video description:", video.description || "");
- if(newDesc === null) return;
+async function uploadVideo(){
+ const uploadBtn=document.getElementById("uploadBtn");
+ const {data:{session}}=await db.auth.getSession();
+ if(!session || session.user.email!==ADMIN_EMAIL){
+  status("Admin login required.");return;
+ }
+ const title=document.getElementById("videoTitle").value.trim();
+ const description=document.getElementById("videoDescription").value.trim();
+ const file=document.getElementById("videoFile").files[0];
 
- const newThumb = prompt("Edit thumbnail URL (leave empty to remove):", video.thumbnail_url || "");
- if(newThumb === null) return;
+ if(!title || !file){status("Enter title and select video.");return;}
+ if(file.size>50*1024*1024){status("Maximum video size is 50 MB.");return;}
+ if(!["video/mp4","video/webm"].includes(file.type)){
+  status("Only MP4 and WebM videos allowed.");return;
+ }
 
- const updates = {
-  title: trimmedTitle,
-  description: newDesc.trim(),
-  thumbnail_url: newThumb.trim() || null
- };
+ uploadBtn.disabled=true;
+ status("Uploading...");
+ const path=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error:uploadError}=await db.storage.from("game-videos").upload(path,file);
+ if(uploadError){uploadBtn.disabled=false;status(uploadError.message);return;}
 
- const { error } = await db.from("videos").update(updates).eq("id", video.id);
- if(error){ showToast("Update failed: " + error.message); return; }
- showToast("Video updated!");
+ const {data:urlData}=db.storage.from("game-videos").getPublicUrl(path);
+ const {error:saveError}=await db.from("videos").insert({
+  title:title,
+  description:description,
+  video_url:urlData.publicUrl
+ });
+ uploadBtn.disabled=false;
+ if(saveError){status("Database error: "+saveError.message);return;}
+
+ status("Video uploaded successfully!");
+ document.getElementById("videoTitle").value="";
+ document.getElementById("videoDescription").value="";
+ document.getElementById("videoFile").value="";
  await loadVideos();
 }
 
 async function deleteVideo(video){
- if(!isAdmin){ showToast("Admin login required."); return; }
- if(!confirm('Delete "' + video.title + '" permanently?')) return;
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session || session.user.email!==ADMIN_EMAIL){
+  status("Admin login required.");
+  return;
+ }
+
+ if(!confirm('Delete "'+video.title+'" permanently?'))return;
 
  status("Deleting video...");
- const { error: dbErr } = await db.from("videos").delete().eq("id", video.id);
- if(dbErr){ status("Delete error: " + dbErr.message); return; }
 
- const marker = "/storage/v1/object/public/" + BUCKET_NAME + "/";
- const pos = (video.video_url || "").indexOf(marker);
- if(pos !== -1){
-  const filePath = decodeURIComponent(video.video_url.substring(pos + marker.length));
-  await db.storage.from(BUCKET_NAME).remove([filePath]).catch(() => {});
- }
+ const {error:dbError}=await db.from("videos")
+  .delete()
+  .eq("id",video.id);
 
- status("Video deleted.");
- await loadVideos();
-}
-
-/* LOAD, SEARCH, SORT, PAGINATION */
-async function loadVideos(){
- const container = document.getElementById("videos");
- container.replaceChildren(el("p", "Loading videos..."));
-
- const { data, error } = await db.from("videos").select("*").order("created_at", { ascending: false });
- if(error){
-  container.replaceChildren(el("p", "Error loading videos: " + error.message));
+ if(dbError){
+  status("Database delete error: "+dbError.message);
   return;
  }
 
- allVideos = data || [];
- populateEpisodeVideoSelect();
- applyFilters();
- renderPlaylists();
- renderSavedAndContinue();
- if(isAdmin) loadAdminExtras();
-}
-
-function applyFilters(){
- const q = document.getElementById("search").value.trim().toLowerCase();
- const sort = document.getElementById("sort").value;
-
- filteredVideos = allVideos.filter(v =>
-  (v.title || "").toLowerCase().includes(q) ||
-  (v.description || "").toLowerCase().includes(q)
- );
-
- if(sort === "long"){
-  filteredVideos.sort((a, b) => getDuration(b.id) - getDuration(a.id));
- }else if(sort === "short"){
-  filteredVideos.sort((a, b) => getDuration(a.id) - getDuration(b.id));
- }else if(sort === "trending"){
-  filteredVideos.sort((a, b) => getViews(b.id) - getViews(a.id));
- }else{
-  filteredVideos.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+ const marker="/storage/v1/object/public/game-videos/";
+ const position=(video.video_url||"").indexOf(marker);
+ if(position!==-1){
+  const filePath=decodeURIComponent(video.video_url.substring(position+marker.length));
+  const {error:storageError}=await db.storage
+   .from("game-videos")
+   .remove([filePath]);
+  if(storageError){
+   status("Video record deleted, storage warning: "+storageError.message);
+   await loadVideos();
+   return;
+  }
  }
 
- currentPage = 1;
- renderVideos();
+ status("Video deleted successfully.");
+ await loadVideos();
 }
 
-function clearFilters(){
- document.getElementById("search").value = "";
- document.getElementById("sort").value = "latest";
- applyFilters();
+function visitorId(){
+ let id=localStorage.getItem("bvh_visitor");
+ if(!id){
+  id=(crypto && crypto.randomUUID)?crypto.randomUUID():(Date.now()+"_"+Math.random().toString(36).slice(2));
+  localStorage.setItem("bvh_visitor",id);
+ }
+ return id;
 }
 
-function changePage(delta){
- const totalPages = Math.max(1, Math.ceil(filteredVideos.length / PAGE_SIZE));
- currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
- renderVideos();
- window.location.hash = "latest";
+function element(tag,text){
+ const el=document.createElement(tag);
+ if(text!==undefined)el.textContent=text;
+ return el;
 }
 
-function renderVideos(){
- const container = document.getElementById("videos");
+function getWatchLater(){
+ try{return JSON.parse(localStorage.getItem("bvh_wl")||"[]");}catch(e){return [];}
+}
+function toggleWatchLater(id){
+ let list=getWatchLater();
+ if(list.includes(id))list=list.filter(x=>x!==id);
+ else list.unshift(id);
+ try{localStorage.setItem("bvh_wl",JSON.stringify(list));}catch(e){}
+ renderWatchLater();
+}
+function renderWatchLater(){
+ const wrap=document.getElementById("savedVideos");
+ wrap.replaceChildren();
+ const ids=getWatchLater();
+ const saved=cachedVideos.filter(v=>ids.includes(v.id));
+ if(!saved.length){wrap.append(element("p","No saved videos yet."));return;}
+ for(const v of saved){
+  const c=element("div");
+  c.className="card";
+  c.append(element("h3",v.title));
+  const b=element("button","▶ Open");
+  b.className="primary";
+  b.onclick=()=>{
+   const target=document.getElementById("vid-"+v.id);
+   if(target)target.scrollIntoView({behavior:"smooth"});
+  };
+  c.append(b);
+  wrap.append(c);
+ }
+}
+
+async function loadVideos(){
+ const container=document.getElementById("videos");
+ container.replaceChildren(element("p","Loading videos..."));
+
+ const {data,error}=await db.from("videos").select("*").order("created_at",{ascending:false});
  container.replaceChildren();
 
- const totalPages = Math.max(1, Math.ceil(filteredVideos.length / PAGE_SIZE));
- if(currentPage > totalPages) currentPage = totalPages;
- const start = (currentPage - 1) * PAGE_SIZE;
- const slice = filteredVideos.slice(start, start + PAGE_SIZE);
+ if(error){container.append(element("p","Error: "+error.message));return;}
+ cachedVideos=data||[];
+ renderWatchLater();
 
- document.getElementById("pageInfo").textContent = "Page " + currentPage + " of " + totalPages;
- document.getElementById("prevBtn").disabled = currentPage <= 1;
- document.getElementById("nextBtn").disabled = currentPage >= totalPages;
- document.getElementById("resultInfo").textContent = filteredVideos.length + " video(s) found";
+ if(!cachedVideos.length){container.append(element("p","No videos uploaded yet."));return;}
 
- if(!slice.length){
-  container.append(el("p", "No videos found."));
-  return;
- }
+ const isAdmin=await checkAdmin();
+ const savedIds=getWatchLater();
 
- slice.forEach(v => container.append(createVideoCard(v)));
-}
+ for(const video of cachedVideos){
+  const card=element("div");
+  card.className="card";
+  card.id="vid-"+video.id;
 
-/* VIDEO CARD & PLAYER */
-function createVideoCard(video){
- const card = el("div");
- card.className = "card";
- card.id = "video-" + video.id;
+  const title=element("h3",video.title);
+  card.append(title);
 
- if(video.thumbnail_url){
-  const thumb = el("img");
-  thumb.className = "thumb";
-  thumb.src = video.thumbnail_url;
-  thumb.alt = video.title || "Thumbnail";
-  thumb.loading = "lazy";
-  thumb.onerror = () => thumb.remove();
-  card.append(thumb);
- }
-
- card.append(el("h3", video.title || "Untitled video"));
-
- const player = el("video");
- player.src = video.video_url;
- player.controls = true;
- player.preload = "metadata";
- player.playsInline = true;
-
- const progressMap = readStore("bvh_progress", {});
- const resumeSec = Number(progressMap[video.id] || 0);
- let watchedSeconds = 0;
- let lastTick = 0;
- let countedView = false;
-
- player.addEventListener("loadedmetadata", () => {
-  if(player.duration > 0){
-   saveDuration(video.id, player.duration);
-   durText.textContent = "Duration: " + formatTime(player.duration) + " • Views: " + getViews(video.id);
-   if(resumeSec > 5 && resumeSec < player.duration - 5 && !card.querySelector(".resume-btn")){
-    const resBtn = el("button", "▶ Resume (" + formatTime(resumeSec) + ")");
-    resBtn.className = "secondary resume-btn";
-    resBtn.onclick = () => {
-     player.currentTime = resumeSec;
-     player.play().catch(() => {});
-     resBtn.remove();
-    };
-    card.insertBefore(resBtn, player);
-   }
+  if(video.thumbnail_url){
+   const img=element("img");
+   img.src=video.thumbnail_url;
+   img.alt=video.title||"Thumbnail";
+   img.onerror=()=>img.remove();
+   card.append(img);
   }
- });
 
- player.addEventListener("play", () => {
-  lastTick = Date.now();
-  if(!countedView){
-   countedView = true;
-   recordView(video.id);
-   durText.textContent = "Duration: " + formatTime(getDuration(video.id)) + " • Views: " + getViews(video.id);
+  const player=element("video");
+  player.src=video.video_url;
+  player.controls=true;
+  player.preload="metadata";
+  player.playsInline=true;
+  card.append(player);
+
+  if(video.description)card.append(element("p",video.description));
+
+  if(isAdmin){
+   const deleteBtn=element("button","🗑 Delete Video");
+   deleteBtn.className="delete";
+   deleteBtn.onclick=()=>deleteVideo(video);
+   card.append(deleteBtn);
   }
- });
 
- player.addEventListener("timeupdate", () => {
-  const now = Date.now();
-  if(lastTick > 0 && !player.paused && !player.ended){
-   watchedSeconds += Math.min(2, (now - lastTick) / 1000);
-  }
-  lastTick = now;
+  const like=element("button","👍 Like (0)");
+  const dislike=element("button","👎 Dislike (0)");
+  const saveBtn=element("button",savedIds.includes(video.id)?"✓ Saved":"＋ Watch Later");
+  like.className="primary";
+  dislike.className="secondary";
+  saveBtn.className="secondary";
 
-  if(player.duration > 0 && !player.ended){
-   const p = readStore("bvh_progress", {});
-   p[video.id] = player.currentTime;
-   saveStore("bvh_progress", p);
-   renderSavedAndContinue();
-  }
- });
-
- player.addEventListener("ended", () => {
-  const p = readStore("bvh_progress", {});
-  delete p[video.id];
-  saveStore("bvh_progress", p);
-  renderSavedAndContinue();
-  triggerNextWithSponsorRule(video.id, watchedSeconds);
- });
-
- card.append(player);
- if(video.description) card.append(el("p", video.description));
-
- const durText = el("p", "Duration: " + formatTime(getDuration(video.id)) + " • Views: " + getViews(video.id));
- durText.className = "small";
- card.append(durText);
-
- const chapters = parseChapters(video);
- if(chapters.length){
-  const chapWrap = el("div");
-  chapWrap.className = "chapters";
-  chapters.forEach(ch => {
-   const b = el("button", ch.label);
-   b.className = "chap-btn";
-   b.onclick = () => {
-    player.currentTime = ch.time;
-    player.play().catch(() => {});
-   };
-   chapWrap.append(b);
-  });
-  card.append(chapWrap);
- }
-
- const ctrlRow = el("div");
- ctrlRow.className = "row";
-
- const back10 = el("button", "↶ 10s");
- back10.className = "secondary";
- back10.onclick = () => { player.currentTime = Math.max(0, player.currentTime - 10); };
-
- const fwd10 = el("button", "10s ↷");
- fwd10.className = "secondary";
- fwd10.onclick = () => { player.currentTime = Math.min(player.duration || 0, player.currentTime + 10); };
-
- const speedSel = el("select");
- speedSel.className = "compact";
- ["0.5", "0.75", "1", "1.25", "1.5", "2"].forEach(sp => {
-  const opt = el("option", sp + "x");
-  opt.value = sp;
-  if(sp === "1") opt.selected = true;
-  speedSel.append(opt);
- });
- speedSel.onchange = () => { player.playbackRate = Number(speedSel.value); };
-
- const theaterBtn = el("button", "Theater");
- theaterBtn.className = "secondary";
- theaterBtn.onclick = () => {
-  card.classList.toggle("theater");
-  theaterBtn.textContent = card.classList.contains("theater") ? "Exit Theater" : "Theater";
- };
-
- const fullBtn = el("button", "Fullscreen");
- fullBtn.className = "secondary";
- fullBtn.onclick = () => {
-  if(player.requestFullscreen) player.requestFullscreen().catch(() => {});
-  else if(player.webkitEnterFullscreen) player.webkitEnterFullscreen();
- };
-
- ctrlRow.append(back10, fwd10, speedSel, theaterBtn, fullBtn);
- card.append(ctrlRow);
-
- const actRow = el("div");
- actRow.className = "row";
-
- const likeBtn = el("button", "👍 Like (0)");
- likeBtn.className = "primary";
- const dislikeBtn = el("button", "👎 Dislike (0)");
- dislikeBtn.className = "secondary";
- likeBtn.onclick = () => reactVideo(video.id, "like", likeBtn, dislikeBtn);
- dislikeBtn.onclick = () => reactVideo(video.id, "dislike", likeBtn, dislikeBtn);
-
- const wlBtn = el("button");
- wlBtn.className = "secondary";
- setWatchLaterLabel(wlBtn, video.id);
- wlBtn.onclick = () => {
-  toggleWatchLater(video.id);
-  setWatchLaterLabel(wlBtn, video.id);
-  renderSavedAndContinue();
- };
-
- const shareBtn = el("button", "Share");
- shareBtn.className = "secondary";
- shareBtn.onclick = () => shareVideo(video.id);
-
- const reportBtn = el("button", "Report");
- reportBtn.className = "secondary";
- reportBtn.onclick = () => submitReport("video", video.id, video.title);
-
- actRow.append(likeBtn, dislikeBtn, wlBtn, shareBtn, reportBtn);
-
- if(isAdmin){
-  const editBtn = el("button", "✏ Edit");
-  editBtn.className = "secondary";
-  editBtn.onclick = () => editVideoMeta(video);
-
-  const delBtn = el("button", "🗑 Delete");
-  delBtn.className = "delete";
-  delBtn.onclick = () => deleteVideo(video);
-
-  actRow.append(editBtn, delBtn);
- }
- card.append(actRow);
-
- const cInput = el("input");
- cInput.placeholder = currentUser ? "Write a comment..." : "Login to post a comment...";
- const cSend = el("button", "Comment");
- cSend.className = "primary";
- const cList = el("div");
- cSend.onclick = () => postComment(video.id, cInput, cList);
-
- card.append(el("h4", "Comments"), cInput, cSend, cList);
-
- loadReactions(video.id, likeBtn, dislikeBtn);
- loadComments(video.id, cList);
-
- return card;
-}
-
-/* REACTIONS */
-async function loadReactions(videoId, likeBtn, dislikeBtn){
- const { data, error } = await db.from("reactions").select("reaction").eq("video_id", videoId);
- if(error) return;
- const rows = data || [];
- const likes = rows.filter(r => r.reaction === "like").length;
- const dislikes = rows.filter(r => r.reaction === "dislike").length;
- likeBtn.textContent = "👍 Like (" + likes + ")";
- dislikeBtn.textContent = "👎 Dislike (" + dislikes + ")";
-}
-
-async function reactVideo(videoId, reaction, likeBtn, dislikeBtn){
- likeBtn.disabled = true;
- dislikeBtn.disabled = true;
- const { error } = await db.from("reactions").upsert({
-  video_id: videoId,
-  reaction,
-  visitor_id: visitorId()
- }, { onConflict: "video_id,visitor_id" });
- likeBtn.disabled = false;
- dislikeBtn.disabled = false;
- if(error){ showToast(error.message); return; }
- await loadReactions(videoId, likeBtn, dislikeBtn);
-}
-
-/* COMMENTS, AVATAR & REPLIES */
-function getRepliesMap(){ return readStore("bvh_replies", {}); }
-
-async function postComment(videoId, input, listEl){
- if(!currentUser){
-  showToast("Please sign in with Google or Admin account to comment.");
-  return;
- }
- const text = input.value.trim();
- if(!text) return;
-
- const authorName = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || (isAdmin ? "Admin" : "Member");
- const avatar = currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture || "";
- const formatted = "[" + authorName + "|" + encodeURIComponent(avatar) + "] " + text;
-
- const { error } = await db.from("comments").insert({
-  video_id: videoId,
-  comment: formatted
- });
- if(error){ showToast(error.message); return; }
- input.value = "";
- await loadComments(videoId, listEl);
-}
-
-function parseCommentText(raw){
- const m = /^\[([^|\]]+)\|([^\]]*)\]\s*(.*)$/.exec(raw || "");
- if(m){
-  return {
-   author: m[1],
-   avatar: decodeURIComponent(m[2] || ""),
-   body: m[3] || ""
+  like.onclick=()=>react(video.id,"like",like,dislike);
+  dislike.onclick=()=>react(video.id,"dislike",like,dislike);
+  saveBtn.onclick=()=>{
+   toggleWatchLater(video.id);
+   saveBtn.textContent=getWatchLater().includes(video.id)?"✓ Saved":"＋ Watch Later";
   };
+  card.append(like,dislike,saveBtn);
+
+  const comment=element("input");
+  comment.placeholder="Write a comment...";
+  const send=element("button","Comment");
+  send.className="primary";
+  const comments=element("div");
+  comments.className="small";
+  send.onclick=()=>addComment(video.id,comment,comments);
+  card.append(comment,send,comments);
+
+  const {data:reactions}=await db.from("reactions").select("reaction").eq("video_id",video.id);
+  updateReactionCounts(reactions,like,dislike);
+
+  await loadComments(video.id,comments);
+  container.append(card);
  }
- return { author: "Viewer", avatar: "", body: raw || "" };
 }
 
-async function loadComments(videoId, listEl){
- const { data, error } = await db.from("comments")
-  .select("id, comment, created_at")
-  .eq("video_id", videoId)
-  .order("created_at", { ascending: true });
-
- listEl.replaceChildren();
- if(error){ listEl.append(el("p", "Could not load comments.")); return; }
-
- const repliesMap = getRepliesMap();
-
- (data || []).forEach((row, idx) => {
-  const parsed = parseCommentText(row.comment);
-  const box = el("div");
-  box.className = "comment-box";
-
-  const head = el("div");
-  head.className = "small";
-  head.style.display = "flex";
-  head.style.alignItems = "center";
-  head.style.gap = "6px";
-  if(parsed.avatar){
-   const av = el("img");
-   av.src = parsed.avatar;
-   av.alt = parsed.author;
-   av.style.cssText = "width:18px;height:18px;border-radius:50%;object-fit:cover";
-   av.referrerPolicy = "no-referrer";
-   av.onerror = () => av.remove();
-   head.append(av);
-  }
-  head.append(el("strong", parsed.author));
-  box.append(head, el("p", parsed.body));
-
-  const key = videoId + "_" + (row.id || idx);
-  const existingReplies = repliesMap[key] || [];
-  existingReplies.forEach(rep => {
-   const rBox = el("div");
-   rBox.className = "reply-box small";
-   rBox.append(el("strong", rep.author + ": "), el("span", rep.text));
-   box.append(rBox);
-  });
-
-  const btnRow = el("div");
-  const repBtn = el("button", "Reply");
-  repBtn.className = "secondary";
-  repBtn.style.padding = "5px 9px";
-  repBtn.style.fontSize = "12px";
-  repBtn.onclick = () => {
-   if(!currentUser){ showToast("Login required to reply."); return; }
-   const rText = prompt("Write a reply:");
-   if(!rText || !rText.trim()) return;
-   const rName = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || (isAdmin ? "Admin" : "Member");
-   const allRep = getRepliesMap();
-   allRep[key] = allRep[key] || [];
-   allRep[key].push({ author: rName, text: rText.trim() });
-   saveStore("bvh_replies", allRep);
-   loadComments(videoId, listEl);
-  };
-
-  const repReportBtn = el("button", "Report");
-  repReportBtn.className = "secondary";
-  repReportBtn.style.padding = "5px 9px";
-  repReportBtn.style.fontSize = "12px";
-  repReportBtn.onclick = () => submitReport("comment", key, parsed.body);
-
-  btnRow.append(repBtn, repReportBtn);
-
-  if(isAdmin && row.id){
-   const delCBtn = el("button", "Delete");
-   delCBtn.className = "delete";
-   delCBtn.style.padding = "5px 9px";
-   delCBtn.style.fontSize = "12px";
-   delCBtn.onclick = async () => {
-    const { error: dErr } = await db.from("comments").delete().eq("id", row.id);
-    if(dErr){ showToast(dErr.message); return; }
-    showToast("Comment deleted.");
-    loadComments(videoId, listEl);
-   };
-   btnRow.append(delCBtn);
-  }
-
-  box.append(btnRow);
-  listEl.append(box);
- });
+function updateReactionCounts(reactions,like,dislike){
+ const likes=(reactions||[]).filter(r=>r.reaction==="like").length;
+ const dislikes=(reactions||[]).filter(r=>r.reaction==="dislike").length;
+ like.textContent="👍 Like ("+likes+")";
+ dislike.textContent="👎 Dislike ("+dislikes+")";
 }
 
-/* REPORTS */
-function submitReport(type, targetId, label){
- const reason = prompt("Reason for reporting this " + type + ":");
- if(!reason || !reason.trim()) return;
- const reports = readStore("bvh_reports", []);
- reports.unshift({
-  id: Date.now(),
-  type,
-  targetId,
-  label: (label || "").slice(0, 80),
-  reason: reason.trim(),
-  at: new Date().toISOString()
- });
- saveStore("bvh_reports", reports);
- showToast("Report submitted.");
- if(isAdmin) loadAdminExtras();
-}
+async function react(videoId,reaction,like,dislike){
+ like.disabled=true;
+ dislike.disabled=true;
 
-/* PLAYLISTS & EPISODES */
-function getPlaylists(){ return readStore("bvh_playlists", []); }
-function savePlaylists(list){ saveStore("bvh_playlists", list); }
+ const {error}=await db.from("reactions").upsert({
+  video_id:videoId,
+  reaction:reaction,
+  visitor_id:visitorId()
+ },{onConflict:"video_id,visitor_id"});
 
-function populateEpisodeVideoSelect(){
- const sel = document.getElementById("epVideoSelect");
- sel.replaceChildren();
- allVideos.forEach(v => {
-  const opt = el("option", v.title || "Untitled");
-  opt.value = v.id;
-  sel.append(opt);
- });
-}
-
-function populatePlaylistSelect(){
- const sel = document.getElementById("epPlaylistSelect");
- sel.replaceChildren();
- getPlaylists().forEach(pl => {
-  const opt = el("option", pl.title);
-  opt.value = pl.id;
-  sel.append(opt);
- });
-}
-
-function createPlaylist(){
- if(!isAdmin){ showToast("Admin login required."); return; }
- const title = document.getElementById("playlistTitle").value.trim();
- const desc = document.getElementById("playlistDesc").value.trim();
- const thumb = document.getElementById("playlistThumb").value.trim();
- if(!title){ showToast("Enter playlist title."); return; }
-
- const list = getPlaylists();
- list.push({
-  id: "pl_" + Date.now(),
-  title,
-  description: desc,
-  thumbnail: thumb,
-  episodes: []
- });
- savePlaylists(list);
- document.getElementById("playlistTitle").value = "";
- document.getElementById("playlistDesc").value = "";
- document.getElementById("playlistThumb").value = "";
- showToast("Playlist created!");
- renderPlaylists();
-}
-
-function addEpisodeToPlaylist(){
- if(!isAdmin){ showToast("Admin login required."); return; }
- const plId = document.getElementById("epPlaylistSelect").value;
- const vidId = document.getElementById("epVideoSelect").value;
- const customTitle = document.getElementById("epCustomTitle").value.trim();
- if(!plId || !vidId){ showToast("Select playlist and video."); return; }
-
- const vid = allVideos.find(v => v.id === vidId);
- const list = getPlaylists();
- const pl = list.find(p => p.id === plId);
- if(!pl) return;
-
- pl.episodes.push({
-  videoId: vidId,
-  title: customTitle || (vid ? vid.title : "Episode")
- });
- savePlaylists(list);
- document.getElementById("epCustomTitle").value = "";
- showToast("Episode added to " + pl.title);
- notifyFollowers("New episode in " + pl.title + ": " + (customTitle || vid?.title || "Episode"));
- renderPlaylists();
-}
-
-function renderPlaylists(){
- populatePlaylistSelect();
- const grid = document.getElementById("playlistsGrid");
- const sugGrid = document.getElementById("suggestedGrid");
- grid.replaceChildren();
- sugGrid.replaceChildren();
-
- const playlists = getPlaylists();
- const followed = readStore("bvh_followed_series", []);
- const openMap = readStore("bvh_open_playlists", {});
-
- if(!playlists.length){
-  grid.append(el("p", "No playlists created yet."));
+ if(error){
+  status(error.message);
  }else{
-  playlists.forEach(pl => {
-   const card = el("div");
-   card.className = "card";
-   if(pl.thumbnail){
-    const img = el("img");
-    img.className = "thumb";
-    img.src = pl.thumbnail;
-    img.alt = pl.title;
-    img.onerror = () => img.remove();
-    card.append(img);
-   }
-   card.append(
-    el("h3", pl.title + " (" + pl.episodes.length + " Episodes)"),
-    el("p", pl.description || "")
-   );
+  const {data,error:countError}=await db.from("reactions")
+   .select("reaction")
+   .eq("video_id",videoId);
 
-   const isFollowed = followed.includes(pl.id);
-   const followBtn = el("button", isFollowed ? "✓ Following Series" : "+ Follow Series");
-   followBtn.className = "secondary";
-   followBtn.onclick = () => {
-    let f = readStore("bvh_followed_series", []);
-    if(f.includes(pl.id)) f = f.filter(x => x !== pl.id);
-    else f.push(pl.id);
-    saveStore("bvh_followed_series", f);
-    renderPlaylists();
-    renderSavedAndContinue();
-   };
-
-   const isOpen = !!openMap[pl.id];
-   const toggleBtn = el("button", isOpen ? "Close Playlist" : "Open Playlist");
-   toggleBtn.className = "primary";
-   toggleBtn.onclick = () => {
-    const m = readStore("bvh_open_playlists", {});
-    m[pl.id] = !m[pl.id];
-    saveStore("bvh_open_playlists", m);
-    renderPlaylists();
-   };
-
-   card.append(followBtn, toggleBtn);
-
-   if(isAdmin){
-    const editPlBtn = el("button", "Edit Playlist");
-    editPlBtn.className = "secondary";
-    editPlBtn.onclick = () => {
-     const t = prompt("New playlist title:", pl.title);
-     if(!t || !t.trim()) return;
-     const all = getPlaylists().map(item => item.id === pl.id ? { ...item, title: t.trim() } : item);
-     savePlaylists(all);
-     renderPlaylists();
-    };
-    const delPlBtn = el("button", "Delete Playlist");
-    delPlBtn.className = "delete";
-    delPlBtn.onclick = () => {
-     if(!confirm("Delete this playlist?")) return;
-     savePlaylists(getPlaylists().filter(item => item.id !== pl.id));
-     renderPlaylists();
-    };
-    card.append(editPlBtn, delPlBtn);
-   }
-
-   if(isOpen){
-    const epBox = el("div");
-    epBox.className = "playlist-episodes";
-    if(!pl.episodes.length){
-     epBox.append(el("p", "No episodes in this playlist yet."));
-    }else{
-     pl.episodes.forEach((ep, index) => {
-      const row = el("div");
-      row.className = "ep-item";
-      row.append(el("span", (index + 1) + ". " + ep.title));
-
-      const right = el("div");
-      const playEpBtn = el("button", "Play");
-      playEpBtn.className = "primary";
-      playEpBtn.style.padding = "6px 10px";
-      playEpBtn.onclick = () => jumpToVideo(ep.videoId);
-      right.append(playEpBtn);
-
-      if(isAdmin){
-       const editEpBtn = el("button", "Edit");
-       editEpBtn.className = "secondary";
-       editEpBtn.style.padding = "6px 8px";
-       editEpBtn.onclick = () => {
-        const nt = prompt("Episode title:", ep.title);
-        if(!nt || !nt.trim()) return;
-        const all = getPlaylists();
-        const targetPl = all.find(x => x.id === pl.id);
-        if(targetPl && targetPl.episodes[index]) targetPl.episodes[index].title = nt.trim();
-        savePlaylists(all);
-        renderPlaylists();
-       };
-       const remEpBtn = el("button", "✕");
-       remEpBtn.className = "delete";
-       remEpBtn.style.padding = "6px 8px";
-       remEpBtn.onclick = () => {
-        const all = getPlaylists();
-        const targetPl = all.find(x => x.id === pl.id);
-        if(targetPl) targetPl.episodes.splice(index, 1);
-        savePlaylists(all);
-        renderPlaylists();
-       };
-       right.append(editEpBtn, remEpBtn);
-      }
-
-      row.append(right);
-      epBox.append(row);
-     });
-    }
-    card.append(epBox);
-   }
-
-   grid.append(card);
-  });
- }
-
- const suggested = [...allVideos].sort((a, b) => getViews(b.id) - getViews(a.id)).slice(0, 4);
- if(!suggested.length){
-  sugGrid.append(el("p", "No suggested videos yet."));
- }else{
-  suggested.forEach(v => {
-   const sCard = el("div");
-   sCard.className = "card";
-   sCard.append(el("h3", v.title || "Untitled"));
-   const openBtn = el("button", "▶ Watch");
-   openBtn.className = "primary";
-   openBtn.onclick = () => jumpToVideo(v.id);
-   sCard.append(openBtn);
-   sugGrid.append(sCard);
-  });
- }
-}
-
-function jumpToVideo(videoId){
- const target = document.getElementById("video-" + videoId);
- if(target){
-  target.scrollIntoView({ behavior: "smooth" });
-  const p = target.querySelector("video");
-  if(p) p.play().catch(() => {});
-  return;
- }
- const vid = allVideos.find(v => v.id === videoId);
- if(vid){
-  document.getElementById("search").value = vid.title || "";
-  applyFilters();
-  setTimeout(() => {
-   const t = document.getElementById("video-" + videoId);
-   if(t){
-    t.scrollIntoView({ behavior: "smooth" });
-    const p = t.querySelector("video");
-    if(p) p.play().catch(() => {});
-   }
-  }, 250);
- }
-}
-
-/* SPONSOR AD (10s WATCH -> 10s AD; <=6s WATCH -> SKIP AD) */
-function getSponsorAd(){ return readStore("bvh_sponsor_ad", null); }
-
-function saveSponsorAd(){
- if(!isAdmin){ showToast("Admin login required."); return; }
- const title = document.getElementById("adTitleInput").value.trim() || "Featured Sponsor";
- const desc = document.getElementById("adDescInput").value.trim() || "Support BestVido Hub sponsor";
- const videoUrl = document.getElementById("adVideoUrlInput").value.trim();
- const clickUrl = document.getElementById("adClickUrlInput").value.trim();
- saveStore("bvh_sponsor_ad", { title, desc, videoUrl, clickUrl });
- showToast("Sponsor ad saved!");
-}
-
-function clearSponsorAd(){
- if(!isAdmin){ showToast("Admin login required."); return; }
- localStorage.removeItem("bvh_sponsor_ad");
- showToast("Sponsor ad removed.");
-}
-
-function triggerNextWithSponsorRule(currentVideoId, watchedSec){
- const idx = allVideos.findIndex(v => v.id === currentVideoId);
- if(idx < 0 || idx >= allVideos.length - 1) return;
- const nextVideo = allVideos[idx + 1];
- const goNext = () => jumpToVideo(nextVideo.id);
-
- const ad = getSponsorAd();
- if(!ad || watchedSec <= 6){
-  goNext();
-  return;
- }
-
- if(watchedSec > 10){
-  pendingNextAction = goNext;
-  const modal = document.getElementById("sponsorAdModal");
-  const vidEl = document.getElementById("adVideo");
-  const linkEl = document.getElementById("adLink");
-  const skipBtn = document.getElementById("adSkipBtn");
-  const timerEl = document.getElementById("adTimer");
-
-  document.getElementById("adTitle").textContent = ad.title;
-  document.getElementById("adDesc").textContent = ad.desc;
-
-  if(ad.videoUrl){
-   vidEl.src = ad.videoUrl;
-   vidEl.classList.remove("hidden");
-   vidEl.play().catch(() => {});
+  if(countError){
+   status(countError.message);
   }else{
-   vidEl.classList.add("hidden");
+   updateReactionCounts(data,like,dislike);
   }
-
-  if(ad.clickUrl){
-   linkEl.href = ad.clickUrl;
-   linkEl.textContent = "Visit Sponsor →";
-   linkEl.classList.remove("hidden");
-  }else{
-   linkEl.classList.add("hidden");
-  }
-
-  let left = 10;
-  skipBtn.disabled = true;
-  skipBtn.textContent = "Ad (" + left + "s)";
-  timerEl.textContent = "Next episode starts after 10s sponsor ad...";
-  modal.classList.remove("hidden");
-
-  clearInterval(adCountdownTimer);
-  adCountdownTimer = setInterval(() => {
-   left -= 1;
-   if(left > 0){
-    skipBtn.textContent = "Ad (" + left + "s)";
-   }else{
-    clearInterval(adCountdownTimer);
-    skipBtn.disabled = false;
-    skipBtn.textContent = "Continue to Next Episode";
-    finishSponsorAd(false);
-   }
-  }, 1000);
- }else{
-  goNext();
  }
+
+ like.disabled=false;
+ dislike.disabled=false;
 }
 
-function finishSponsorAd(){
- clearInterval(adCountdownTimer);
- const vidEl = document.getElementById("adVideo");
- vidEl.pause();
- document.getElementById("sponsorAdModal").classList.add("hidden");
- const fn = pendingNextAction;
- pendingNextAction = null;
- if(typeof fn === "function") fn();
-}
-
-/* WATCH LATER, CONTINUE WATCHING & NOTIFICATIONS */
-function getWatchLater(){ return readStore("bvh_watch_later", []); }
-function toggleWatchLater(id){
- let list = getWatchLater();
- if(list.includes(id)) list = list.filter(x => x !== id);
- else list.unshift(id);
- saveStore("bvh_watch_later", list);
-}
-function setWatchLaterLabel(btn, id){
- btn.textContent = getWatchLater().includes(id) ? "✓ Saved" : "+ Watch Later";
-}
-
-function renderSavedAndContinue(){
- const savedGrid = document.getElementById("savedVideos");
- const contGrid = document.getElementById("continueVideos");
- const followBar = document.getElementById("followedSeriesBar");
- savedGrid.replaceChildren();
- contGrid.replaceChildren();
-
- const followedIds = readStore("bvh_followed_series", []);
- const followedNames = getPlaylists().filter(p => followedIds.includes(p.id)).map(p => p.title);
- followBar.textContent = followedNames.length
-  ? ("Followed Series: " + followedNames.join(", "))
-  : "Followed Series: None";
-
- const savedIds = getWatchLater();
- const savedVids = allVideos.filter(v => savedIds.includes(v.id));
- if(!savedVids.length) savedGrid.append(el("p", "No saved videos yet."));
- savedVids.forEach(v => {
-  const c = el("div");
-  c.className = "card";
-  c.append(el("h3", v.title || "Untitled"));
-  const b = el("button", "▶ Watch");
-  b.className = "primary";
-  b.onclick = () => jumpToVideo(v.id);
-  c.append(b);
-  savedGrid.append(c);
+async function addComment(videoId,input,list){
+ const comment=input.value.trim();
+ if(!comment)return;
+ const {error}=await db.from("comments").insert({
+  video_id:videoId,
+  comment:comment
  });
+ if(error){status(error.message);return;}
+ input.value="";
+ loadComments(videoId,list);
+}
 
- const prog = readStore("bvh_progress", {});
- const contVids = allVideos.filter(v => Number(prog[v.id] || 0) > 5);
- if(!contVids.length) contGrid.append(el("p", "No videos in Continue Watching."));
- contVids.forEach(v => {
-  const c = el("div");
-  c.className = "card";
-  c.append(
-   el("h3", v.title || "Untitled"),
-   el("p", "Resume at " + formatTime(prog[v.id]))
-  );
-  const b = el("button", "▶ Resume");
-  b.className = "primary";
-  b.onclick = () => jumpToVideo(v.id);
-  c.append(b);
-  contGrid.append(c);
+async function loadComments(videoId,list){
+ const {data,error}=await db.from("comments")
+  .select("comment").eq("video_id",videoId)
+  .order("created_at",{ascending:true});
+ list.replaceChildren();
+ if(error){list.append(element("p","Could not load comments."));return;}
+ for(const item of data||[])list.append(element("p",item.comment));
+}
+
+function searchVideos(){
+ const value=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll("#videos .card").forEach(card=>{
+  card.style.display=card.innerText.toLowerCase().includes(value)?"block":"none";
  });
 }
 
-async function enableBrowserNotifications(){
- if(!("Notification" in window)){
-  showToast("Browser notifications not supported here.");
-  return;
- }
- const perm = await Notification.requestPermission();
- showToast(perm === "granted" ? "Notifications enabled!" : "Notifications permission denied.");
+if(localStorage.getItem("bvh_age_ok")==="1"){
+ document.getElementById("ageScreen").style.display="none";
 }
 
-function notifyFollowers(msg){
- showToast(msg);
- if("Notification" in window && Notification.permission === "granted"){
-  try{ new Notification("BestVido Hub", { body: msg }); }catch(e){}
- }
-}
-
-/* SHARE, DURATION & ADMIN STATS */
-async function shareVideo(videoId){
- const url = new URL(window.location.href);
- url.searchParams.set("video", videoId);
- try{
-  await navigator.clipboard.writeText(url.toString());
-  showToast("Video link copied!");
- }catch(e){
-  prompt("Copy video link:", url.toString());
- }
-}
-
-function saveDuration(id, val){
- const d = readStore("bvh_durations", {});
- d[id] = val;
- saveStore("bvh_durations", d);
-}
-function getDuration(id){
- return Number(readStore("bvh_durations", {})[id] || 0);
-}
-function formatTime(sec){
- if(!Number.isFinite(sec) || sec <= 0) return "Not available";
- sec = Math.floor(sec);
- const h = Math.floor(sec / 3600);
- const m = Math.floor((sec % 3600) / 60);
- const s = sec % 60;
- return h > 0
-  ? h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0")
-  : m + ":" + String(s).padStart(2, "0");
-}
-
-async function loadAdminExtras(){
- const statsWrap = document.getElementById("adminStats");
- statsWrap.replaceChildren();
-
- const { data: rxns } = await db.from("reactions").select("reaction");
- const likes = (rxns || []).filter(r => r.reaction === "like").length;
- const dislikes = (rxns || []).filter(r => r.reaction === "dislike").length;
- const totalViews = Object.values(getViewsMap()).reduce((a, b) => a + Number(b || 0), 0);
-
- [
-  ["Total Videos", allVideos.length],
-  ["Total Views", totalViews],
-  ["Total Likes", likes],
-  ["Total Dislikes", dislikes]
- ].forEach(([label, val]) => {
-  const box = el("div");
-  box.className = "stat-box";
-  box.append(el("div", String(val)), el("div", label));
-  box.firstChild.className = "stat-num";
-  box.lastChild.className = "small";
-  statsWrap.append(box);
- });
-
- const repWrap = document.getElementById("adminReportsList");
- repWrap.replaceChildren();
- const reports = readStore("bvh_reports", []);
- if(!reports.length){
-  repWrap.append(el("p", "No reports submitted."));
- }else{
-  reports.forEach(r => {
-   const item = el("div");
-   item.className = "comment-box";
-   item.append(
-    el("p", "[" + r.type.toUpperCase() + "] " + r.label + " — Reason: " + r.reason)
-   );
-   const clr = el("button", "Resolve");
-   clr.className = "secondary";
-   clr.style.padding = "5px 9px";
-   clr.onclick = () => {
-    saveStore("bvh_reports", readStore("bvh_reports", []).filter(x => x.id !== r.id));
-    loadAdminExtras();
-   };
-   item.append(clr);
-   repWrap.append(item);
-  });
- }
-}
-
-function openSharedVideoFromUrl(){
- const vid = new URLSearchParams(window.location.search).get("video");
- if(!vid) return;
- const found = allVideos.find(v => v.id === vid);
- if(!found) return;
- filteredVideos = [found];
- currentPage = 1;
- renderVideos();
- setTimeout(() => {
-  const target = document.getElementById("video-" + vid);
-  if(target) target.scrollIntoView({ behavior: "smooth" });
- }, 300);
-}
-
-/* INIT */
-if(readStore("bvh_18_ok", false)){
- document.getElementById("ageScreen").style.display = "none";
-}
-
-db.auth.onAuthStateChange(async () => {
- await refreshAuthUI();
- renderVideos();
-});
-
-(async function init(){
- await refreshAuthUI();
+db.auth.onAuthStateChange(async ()=>{
+ await checkAdmin();
  await loadVideos();
- openSharedVideoFromUrl();
-})();
+});
+checkAdmin();
+loadVideos();
 </script>
 </body>
 </html>
